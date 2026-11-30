@@ -153,6 +153,8 @@ setTimeout(async () => {
       ev("JSON.stringify(getSyncedExpenses().filter(e=>/구간 이동/.test(e.name)).map(e=>[e.name,e.amount]))"));
     ev("saveState();");
     ok("경비: 저장(정리) 후에도 숙소 구간 기록 유지", ev(`Boolean(((state.days[1].betweenRoutes)||{})['${storeKey}'])`), "");
+    ok("총 이동: 숙소 구간 시간도 하루 합계에 들어간다", ev("dayTravelMinutes(state.days[1])") === 18,
+      String(ev("dayTravelMinutes(state.days[1])")));
 
     // 6) 편집 모드에서 복귀 카드를 끌어 사이로 옮기면 그 자리에 남는다
     ev("editMode = true; renderTimeline();");
