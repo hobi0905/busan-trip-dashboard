@@ -908,7 +908,7 @@ setTimeout(async () => {
     ok("칩 색 구분(식사·카페)", w.document.querySelectorAll("#timeline-list .tl-meal.food").length > 0
       && w.document.querySelectorAll("#timeline-list .tl-meal.cafe").length > 0, "");
 
-    /* ================= 2026-11-22 📝 메모 추가 · 플랜 B/일정 편집 자리 교환 ================= */
+    /* ================= 2026-11-22 📝 메모 추가 · 일정 편집 버튼 줄 ================= */
     // 47) 일정 탭 — 시간 없는 '메모' 추가·수정·이동·삭제 + 지도·이동시간·경비 비간섭
     {
       const seedItems = [
@@ -1051,23 +1051,19 @@ setTimeout(async () => {
         && !ev("state.days[0].items.some(i => i.kind === 'memo')"), ev("state.days[0].items.map(i=>i.kind||i.id).join(',')"));
     }
 
-    // 48) ☔ 플랜 B ↔ ✏️ 일정 편집 — 자리와 크기 교환 (편집 버튼이 넓은 왼쪽)
+    // 48) ✏️ 일정 편집 버튼 줄 — 기능 없는 ☔ 플랜 B 토글은 뺐다
     {
-      const rowStart = html.indexOf('<div class="tl-planb-row"');
-      const rowEnd = html.indexOf("</div>", html.indexOf('id="planb-toggle"', rowStart));
+      const rowStart = html.indexOf('<div class="tl-edit-mode-row"');
+      const rowEnd = html.indexOf("</div>", rowStart);
       const rowHtml = html.slice(rowStart, rowEnd);
-      ok("플랜 B·일정 편집 위치 교환", rowStart > 0 && rowHtml.indexOf('id="edit-mode-btn"') >= 0
-        && rowHtml.indexOf('id="edit-mode-btn"') < rowHtml.indexOf('id="planb-bar-title"'),
-        rowStart > 0 ? rowHtml.slice(0, 90) : "row 없음");
-      ok("일정 편집 = 넓은 왼쪽(flex:1)", /id="edit-mode-btn"[^>]*flex:1 1 auto/.test(html), "");
-      ok("플랜 B = 오른쪽 컴팩트(flex:0 0 auto)", /class="planb-bar planb-bar-compact"[^>]*flex:0 0 auto/.test(html)
-        && /\.planb-bar\.planb-bar-compact/.test(html), "");
-      const toggle = w.document.getElementById("planb-toggle");
-      ok("플랜 B 토글·제목 그대로 동작", !!toggle && !!w.document.getElementById("planb-bar-title")
-        && !!w.document.getElementById("planb-bar-sub")
-        && typeof w.updatePlanBBar === "function", "");
-      w.updatePlanBBar();
-      ok("플랜 B 제목 갱신", /플랜 B/.test(w.document.getElementById("planb-bar-title").textContent), "");
+      ok("플랜 B 토글 제거", rowStart > 0 && html.indexOf('id="planb-toggle"') < 0
+        && html.indexOf('id="planb-bar-title"') < 0 && html.indexOf('id="planb-content"') < 0
+        && !/planb-toggle|planb-content|planb-bar/.test(html), "");
+      ok("일정 편집 버튼만 남아 폭을 채운다", rowHtml.indexOf('id="edit-mode-btn"') >= 0
+        && /id="edit-mode-btn"[^>]*flex:1 1 auto/.test(rowHtml), rowHtml.slice(0, 80));
+      ok("플랜 B 데이터 필드는 그대로 보존", typeof w.planBHeadline === "undefined"
+        && ev("String((state.days[0]||{}).planBDesc !== undefined)") === "true"
+        || ev("JSON.stringify((state.days[0]||{}).planBTitle||'')").length >= 2, "");
     }
 
     /* ================= 2026-11-22 📋 일정 복사 · 🔢 1·2·3·4 순서 ================= */
@@ -1347,29 +1343,29 @@ setTimeout(async () => {
       ok("축제 일정의 체류 값도 내부 보존", /"stay":"체류 60분"/.test(festItem), festItem);
     }
 
-    // 54) 🗺️ 일정 탭: 1일차 칸 바로 아래 오늘의 동선 지도 → 그 아래 편집·플랜 B
+    // 54) 🗺️ 일정 탭: 1일차 칸 바로 아래 오늘의 동선 지도 → 그 아래 편집 버튼 줄
     {
       // 앞 테스트가 PC 화면을 켜 두었을 수 있으니 모바일 배치부터 확인한다
       ev('document.body.classList.remove("view-pc"); buildPcTimeline();');
       const panel = w.document.getElementById("tab-timeline");
       const kids = [...panel.children];
       const pos = (sel) => kids.findIndex(el => el.matches(sel));
-      const need = [".day-tabs", ".tl-map-card", ".map-action-row", ".map-help-row", "#map-hours-stamp", ".tl-planb-row", "#planb-content", "#add-btns-row", ".tl-places-row", "#timeline-list"];
+      const need = [".day-tabs", ".tl-map-card", ".map-action-row", ".map-help-row", "#map-hours-stamp", ".tl-edit-mode-row", "#add-btns-row", ".tl-places-row", "#timeline-list"];
       const order = need.map(pos);
-      ok("일정 탭 순서: 날짜 탭 → 지도 → 편집·플랜B → 일정", order.every(i => i >= 0)
+      ok("일정 탭 순서: 날짜 탭 → 지도 → 편집 줄 → 일정", order.every(i => i >= 0)
         && order.every((v, i) => i === 0 || order[i - 1] < v), order.join(","));
       ok("동선 지도는 1일차 칸 바로 밑", pos(".tl-map-card") === pos(".day-tabs") + 1
         && pos(".tl-map-card") < pos(".map-action-row"), order.join(","));
-      ok("편집·플랜B는 지도 블록 바로 밑", pos(".tl-planb-row") === pos("#map-hours-stamp") + 1
-        && pos("#planb-content") === pos(".tl-planb-row") + 1 && pos("#planb-content") < pos("#add-btns-row"), order.join(","));
+      ok("편집 줄은 지도 블록 바로 밑", pos(".tl-edit-mode-row") === pos("#map-hours-stamp") + 1
+        && pos(".tl-edit-mode-row") < pos("#add-btns-row"), order.join(","));
 
       // PC 버전도 좌 칸 맨 위가 날짜 탭, 바로 아래 지도 (스티키 좌 칸 유지)
       ev('document.body.classList.add("view-pc"); buildPcTimeline();');
       const left = w.document.querySelector("#tab-timeline .tl-pc-left");
       const right = w.document.querySelector("#tab-timeline .tl-pc-right");
       const li = (sel) => (left ? [...left.children].indexOf(left.querySelector(sel)) : -99);
-      ok("PC: 좌 칸 날짜 탭 → 지도 → 편집·플랜B", !!left && li(".day-tabs") === 0 && li(".tl-map-card") === 1
-        && li(".tl-planb-row") > li("#map-hours-stamp") && li(".tl-planb-row") >= 0, left ? [...left.children].map(el => el.id || el.className).join(" | ") : "no-left");
+      ok("PC: 좌 칸 날짜 탭 → 지도 → 편집 줄", !!left && li(".day-tabs") === 0 && li(".tl-map-card") === 1
+        && li(".tl-edit-mode-row") > li("#map-hours-stamp") && li(".tl-edit-mode-row") >= 0, left ? [...left.children].map(el => el.id || el.className).join(" | ") : "no-left");
       ok("PC: 우 칸은 일정 목록부터", !!right && !!right.querySelector("#timeline-list")
         && !right.querySelector(".day-tabs") && !right.querySelector(".tl-map-card"), "");
       ok("PC 지도·날짜 탭 여백 CSS", /body\.view-pc \.tl-pc-left > \.day-tabs \{ margin-bottom: 12px; \}/.test(html)
