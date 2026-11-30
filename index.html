@@ -140,53 +140,6 @@
       border-color: var(--ocean);
     }
 
-    /* Plan B Toggle */
-    .planb-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-    }
-    .switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      display: inline-block;
-    }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; inset: 0;
-      background: #cbd5e1;
-      border-radius: 999px;
-      transition: .2s;
-      cursor: pointer;
-    }
-    .slider:before {
-      content: "";
-      position: absolute;
-      width: 18px; height: 18px;
-      left: 3px; top: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: .2s;
-    }
-    .switch input:checked + .slider { background: var(--ocean); }
-    .switch input:checked + .slider:before { transform: translateX(20px); }
-
-    .planb-box {
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      font-size: 13px;
-    }
-    .planb-box strong { color: var(--ocean-dark); display: block; margin-bottom: 4px; }
-
     /* Timeline Item */
     .tl-head {
       display: flex;
@@ -1623,8 +1576,7 @@
     body.view-pc .tl-pc-left .map-action-row .btn { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; }
     body.view-pc .tl-pc-left .map-help-row { margin-bottom: 10px; }
     body.view-pc .tl-pc-left .tl-places-row { margin-bottom: 10px; }
-    body.view-pc .tl-pc-left .tl-planb-row { margin-bottom: 10px; }
-    body.view-pc .tl-pc-left .planb-box { margin-bottom: 10px; }
+    body.view-pc .tl-pc-left .tl-edit-mode-row { margin-bottom: 10px; }
     body.view-pc #day-map { height: clamp(300px, 46vh, 460px); }
     /* 🗺️ 1일차 칸 바로 아래 = 오늘의 동선 지도 (좌 칸 맨 위에 날짜 탭) */
     body.view-pc .tl-pc-left > .day-tabs { margin-bottom: 12px; }
@@ -1774,16 +1726,15 @@
     #app-toast.show { opacity: 1; transform: translate(-50%, 0); }
     .tl-edit-row.tl-edit-virtual { opacity: 0.95; }
     .tl-edit-row.tl-edit-virtual .tl-edit-card { background: #e0f2fe; }
+    /* 🔗 예약 카드의 복사 자리 — 누를 수 없는 표식 (예약 내역에서 자동으로 들어온 카드) */
+    .tl-edit-virtual-tag { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; background: #e0f2fe; color: #0369a1; font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center; -webkit-user-select: none; user-select: none; }
+    @media (max-width: 430px) {
+      .tl-edit-virtual-tag { width: 28px; height: 28px; flex-basis: 28px; font-size: 13px; }
+    }
     .tl-edit-hint { font-size: 11px; color: var(--muted); margin: 0 0 10px; text-align: center; }
-    /* 플랜 B는 오른쪽 컴팩트 칸 — 제목·부제·스위치가 한 줄에 들어가게 */
-    .planb-bar.planb-bar-compact { flex: 0 0 auto; }
-    .planb-bar.planb-bar-compact .switch { margin-left: 0; }
-    /* 좁은 화면에서도 '✏️ 일정 편집'이 넓은 칸을 채운다 (플랜 B는 오른쪽 컴팩트) */
+    /* 좁은 화면에서도 '✏️ 일정 편집'이 넓은 칸을 채운다 */
     @media (max-width: 430px) {
       #edit-mode-btn { font-size: 14.5px !important; padding: 0 10px !important; }
-      .planb-bar.planb-bar-compact { padding: 6px 8px !important; gap: 6px !important; }
-      .planb-bar.planb-bar-compact #planb-bar-title { font-size: 11.5px !important; }
-      .planb-bar.planb-bar-compact #planb-bar-sub { font-size: 9.5px !important; }
     }
 
     /* ===== 일정 카드 접힘/펼침 ===== */
@@ -1975,21 +1926,10 @@
           <button class="map-help-btn" id="map-action-help" title="영업시간·변수·혜택 체크 설명 보기" onclick="openActionHelp()">?</button>
         </div>
         <div class="hours-note hours-updated-label map-stamp-line" id="map-hours-stamp" style="text-align:center;margin:0 0 12px;">아직 업데이트 전</div>
-        <!-- ☔ 일정 편집·플랜 B — 오늘의 동선 지도 바로 아래 (지도 → 편집 → 일정 순서) -->
-        <div class="tl-planb-row" style="display:flex;gap:8px;align-items:stretch;margin-bottom:10px;">
+        <!-- ✏️ 일정 편집 — 오늘의 동선 지도 바로 아래 (지도 → 편집 → 일정 순서) -->
+        <div class="tl-edit-mode-row" style="display:flex;gap:8px;align-items:stretch;margin-bottom:10px;">
           <button id="edit-mode-btn" class="btn btn-soft" style="flex:1 1 auto;min-width:0;height:48px;white-space:nowrap;font-size:15.5px;" onclick="toggleEditMode()">✏️ 일정 편집</button>
-          <div class="planb-bar planb-bar-compact" style="flex:0 0 auto;margin-bottom:0;padding:6px 10px;gap:8px;">
-            <div style="display:flex;flex-direction:column;justify-content:center;min-width:0;">
-              <div style="font-weight:800;font-size:12px;white-space:nowrap;" id="planb-bar-title">☔ 플랜 B</div>
-              <div style="font-size:10px;color:var(--muted);white-space:nowrap;" id="planb-bar-sub">우천·한파 대체</div>
-            </div>
-            <label class="switch" style="flex:0 0 auto;align-self:center;">
-              <input type="checkbox" id="planb-toggle" />
-              <span class="slider"></span>
-            </label>
-          </div>
         </div>
-        <div id="planb-content" class="planb-box" style="display:none;"></div>
         <div id="add-btns-row" style="display:none;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <button class="btn btn-soft" style="flex:1 1 100px;white-space:nowrap;padding:9px 8px;font-size:12.5px;" onclick="openPlaceModal(null)">+ 일정 추가</button>
           <button class="btn btn-primary" style="flex:1 1 100px;white-space:nowrap;padding:9px 8px;font-size:12.5px;" onclick="openTransitModal()">🚆 교통편 추가</button>
@@ -4571,8 +4511,8 @@
           const cut = pairKey.indexOf("__");
           const fromId = cut >= 0 ? pairKey.slice(0, cut) : "";
           const toId = cut >= 0 ? pairKey.slice(cut + 2) : "";
-          const ids = new Set((day.items || []).map(it => String(it && it.id)));
-          if (!ids.has(fromId) || !ids.has(toId)) return;   // 사라진 일정의 구간은 세지 않는다
+          // 사라진 일정의 구간은 세지 않는다 — 🏨🚆 예약 자동 카드(bkvl-…)도 구간의 끝이 된다
+          if (!betweenDayItemExists(day, fromId) || !betweenDayItemExists(day, toId)) return;
           if (!betweenPairActive(day, fromId, toId)) return;  // 순서가 바뀌어 더 이상 이어지지 않는 구간도 세지 않는다
           const eid = "tl_br_" + day.day + "_" + pairKey;
           const fromName = (rec.from && rec.from.name) || "출발";
@@ -6614,18 +6554,44 @@
       return `<span class="tl-time tt-${tlTimeCat(it)} tl-stop-num${hasPin ? "" : " tl-no-pin"}" title="${hasPin ? `지도 ${num}번 핀` : `${num}번째 일정 · 지도 위치 없음`}">${num}</span>`;
     }
 
-    // 보기 모드 카드 순서 — 일정은 배열 순서 그대로, 🏨🚆 예약 카드는 제자리에 끼운다
+    // 보기·편집 모드 공통 카드 순서 — 일정은 배열 순서 그대로, 🏨🚆 예약 카드는 제자리에 끼운다
+    // · 기본: 숙소 출발(아침)은 그날 맨 처음, 숙소 복귀(밤)는 그날 맨 마지막
+    // · 편집 모드에서 카드를 끌어 옮긴 순서는 day.feedOrder(카드 id 순서)에 남기고 그 순서를 먼저 따른다
+    //   (예약 자동 카드는 id만 남기고 내용은 예약에서 그때그때 다시 만들므로 예약 연동은 그대로다)
     function viewDayFeed(dayObj, bkVirtuals) {
-      const feed = dayFeedOrder(dayObj && dayObj.items);
+      const items = (dayObj && dayObj.items) || [];
       const virtuals = bkVirtuals || bookingTimelineItems(dayObj);
-      // 🏨 숙소 자동 카드: 복귀는 그날 맨 마지막, 출발은 그날 맨 처음
-      virtuals.filter(v => v.scheduled && v.pin === "first").slice().reverse().forEach(v => {
-        feed.unshift({ it: v, idx: -1, virtual: true });
-      });
-      virtuals.filter(v => v.scheduled && v.pin === "last").forEach(v => {
+      const realEntries = items.map((it, idx) => ({ it, idx, virtual: false }));
+      const virtualById = new Map(virtuals.map(v => [String(v.id), { it: v, idx: -1, virtual: true }]));
+      const feed = [];
+      const hasReal = (entry) => Boolean(entry) && feed.some(e => !e.virtual && e.it === entry.it);
+      const hasVirtual = (entry) => Boolean(entry) && feed.some(e => e.virtual && e.it === entry.it);
+      // ① 사용자가 편집 모드에서 정해 둔 순서
+      const saved = Array.isArray(dayObj && dayObj.feedOrder) ? dayObj.feedOrder : null;
+      if (saved && saved.length) {
+        saved.forEach(id => {
+          const key = String(id);
+          const v = virtualById.get(key);
+          if (v) { if (!hasVirtual(v)) feed.push(v); return; }
+          const r = realEntries.find(e => String(e.it.id) === key);
+          if (r && !hasReal(r)) feed.push(r);
+        });
+      }
+      // ② 순서에 없던 일정(새로 추가한 일정)은 맨 마지막 '숙소 복귀' 카드 앞에 들어간다
+      const restReal = realEntries.filter(e => !hasReal(e));
+      if (restReal.length) {
+        let pos = feed.findIndex(e => e.virtual && (e.it.pin === "last" || e.it.autoCard === "ret"));
+        if (pos < 0) pos = feed.length;
+        feed.splice(pos, 0, ...restReal);
+      }
+      // ③ 순서에 없던 예약 카드는 기본 자리 — 출발=맨 위, 복귀=맨 아래, 나머지는 앵커·시각
+      const restVirtual = virtuals.filter(v => !hasVirtual(virtualById.get(String(v.id))));
+      const firsts = restVirtual.filter(v => v.scheduled && v.pin === "first");
+      if (firsts.length) feed.unshift(...firsts.slice().reverse().map(v => ({ it: v, idx: -1, virtual: true })));
+      restVirtual.filter(v => v.scheduled && v.pin === "last").forEach(v => {
         feed.push({ it: v, idx: -1, virtual: true });
       });
-      virtuals.filter(v => v.scheduled && v.pin !== "first" && v.pin !== "last").forEach(v => {
+      restVirtual.filter(v => v.scheduled && v.pin !== "first" && v.pin !== "last").forEach(v => {
         let pos = 0;
         if (v.anchorId && v.anchorId !== "__first") {
           const i = feed.findIndex(x => String(x.it.id) === String(v.anchorId));
@@ -6633,7 +6599,7 @@
         }
         feed.splice(pos, 0, { it: v, idx: -1, virtual: true });
       });
-      virtuals.filter(v => !v.scheduled).forEach(v => {
+      restVirtual.filter(v => !v.scheduled).forEach(v => {
         let pos = feed.findIndex(x => String(x.it.time || "99:99").localeCompare(String(v.time || "99:99")) > 0);
         if (pos < 0) pos = feed.length;
         feed.splice(pos, 0, { it: v, idx: -1, virtual: true });
@@ -6823,15 +6789,6 @@
       ).join("");
 
       const dayObj = state.days.find(d => d.day === currentDay) || state.days[0];
-      updatePlanBBar();
-      const showPlanB = document.getElementById("planb-toggle").checked;
-      const pbBox = document.getElementById("planb-content");
-      if (showPlanB) {
-        pbBox.style.display = "block";
-        pbBox.innerHTML = `<strong>${dynamicPlanBTitle(dayObj)}</strong>${dayObj.planBDesc}${planBTipLine()}`;
-      } else {
-        pbBox.style.display = "none";
-      }
 
       const n = Math.max(1, Number(state.meta.travelers) || 2);
       const listEl = document.getElementById("timeline-list");
@@ -6841,9 +6798,8 @@
       const editModeOn = Boolean(editMode);
       const bkVirtuals = bookingTimelineItems(dayObj);
       // 1·2·3·4 — 시간이 아니라 사용자가 정한 배열 순서가 화면 순서다 (편집 모드·보기 모드 모두)
-      const feed = editModeOn
-        ? dayObj.items.map((it, idx) => ({ it, idx, virtual: false }))
-        : viewDayFeed(dayObj, bkVirtuals);
+      // 🏨🚆 예약 자동 카드도 같은 목록 안에 제자리로 들어간다 (편집 모드에서도 끌어서 옮길 수 있게)
+      const feed = viewDayFeed(dayObj, bkVirtuals);
       // 🔢 방문 순서 = 지도 핀 번호. 메모·예약 카드는 번호를 받지 않는다 (핀 번호가 밀리지 않게)
       const stopNums = dayItemNumbers(dayObj);
       const cardEntries = feed.map(({ it, idx, virtual }) => {
@@ -6921,11 +6877,6 @@
         const between = betweenPlan.get(i);
         if (between) blocks.push(between);
       });
-      if (editModeOn) {
-        // 편집 모드에서는 예약(숙소·교통) 카드도 맨 아래에 컴팩트하게 보여 준다
-        const vHtml = bkVirtuals.map(tlEditVirtualRowHtml).join("");
-        if (vHtml) blocks.push(vHtml);
-      }
       listEl.innerHTML = blocks.join("");
       try { hydratePlacePhotos(listEl); } catch (e) { console.warn(e); }
       try { refineBookingRoutes(dayObj); } catch (e) { console.warn(e); }
@@ -7097,14 +7048,18 @@
       </div>`;
     }
 
+    // 🔗 예약으로 자동으로 들어온 카드(숙소 출발·복귀·교통편) — 편집 모드에서도 일반 일정처럼 ≡ 로 끌어 옮긴다
+    //    (내용은 예약에서 다시 만들어지므로 삭제·복사 버튼은 두지 않고, 카드를 누르면 예약 수정으로 간다)
     function tlEditVirtualRowHtml(it) {
-      return `<div class="tl-edit-row tl-edit-virtual">
+      const kind = it.autoCard === "out" ? "숙소 출발" : it.autoCard === "ret" ? "숙소 복귀" : "교통편";
+      return `<div class="tl-edit-row tl-edit-virtual" data-item-id="${escapeAttr(it.id)}" data-virtual-id="1">
         <div style="width:30px;flex:0 0 30px;"></div>
-        <div class="tl-edit-card" onclick="event.stopPropagation();openBookingModal('${it.bookingId}')">
-          <div class="tl-edit-cat">🔗 예약</div>
+        <div class="tl-edit-card" onclick="event.stopPropagation();openBookingModal('${escapeAttr(it.bookingId)}')">
+          <div class="tl-edit-cat">🔗 예약 · ${kind}</div>
           <div class="tl-edit-place">${escapeHtmlText(it.place || "예약")}</div>
         </div>
-        <div class="tl-edit-handle" style="cursor:default;color:#7dd3fc;">🔗</div>
+        <div class="tl-edit-virtual-tag" title="예약 내역에서 자동으로 들어온 카드">🔗</div>
+        <div class="tl-edit-handle tl-drag-handle" data-drag-handle="1" title="드래그해서 순서 바꾸기" aria-label="드래그해서 순서 바꾸기">≡</div>
       </div>`;
     }
 
@@ -7377,20 +7332,30 @@
       window.addEventListener("blur", () => { if (tlDragState) tlEditEnd(); });
     })();
 
-    // 화면에 놓인 순서를 데이터에 확정하고, 기존 시간표를 새 순서에 다시 매긴다
+    // 화면에 놓인 순서를 데이터에 확정한다
+    // · 일반 일정: dayObj.items 배열 순서(=1·2·3·4, 지도 핀 번호)만 바뀐다 — 카드의 시간 값은 그대로
+    // · 🏨🚆 예약 자동 카드: dayObj.feedOrder(카드 id 순서)에 자리를 남겨 다음에도 그 자리에 그린다
     function commitTimelineEditOrder() {
       const list = document.getElementById("timeline-list");
       const dayObj = state.days.find(d => d.day === currentDay);
       if (!list || !dayObj) return;
-      const ids = [...list.querySelectorAll(".tl-edit-row[data-item-id]")].map(r => r.getAttribute("data-item-id"));
+      const rows = [...list.querySelectorAll(".tl-edit-row")].filter(r => r.getAttribute("data-item-id"));
+      const allIds = rows.map(r => String(r.getAttribute("data-item-id")));
+      const realIds = rows.filter(r => r.getAttribute("data-virtual-id") !== "1")
+        .map(r => String(r.getAttribute("data-item-id")));
       const byId = new Map((dayObj.items || []).map(it => [String(it.id), it]));
-      const ordered = ids.map(id => byId.get(String(id))).filter(Boolean);
-      if (ordered.length !== dayObj.items.length) return;
-      const sameOrder = ordered.every((it, i) => it === dayObj.items[i]);
-      if (sameOrder) return;
-      // 1·2·3·4 순서가 곧 일정 순서 — 각 일정의 시간 값은 그대로 두고 배얄 순서만 저장한다
-      dayObj.items = ordered;
-      saveState();
+      const ordered = realIds.map(id => byId.get(id)).filter(Boolean);
+      let changed = false;
+      if (ordered.length === dayObj.items.length && !ordered.every((it, i) => it === dayObj.items[i])) {
+        dayObj.items = ordered;
+        changed = true;
+      }
+      const prevOrder = Array.isArray(dayObj.feedOrder) ? dayObj.feedOrder.map(String) : [];
+      if (allIds.length && allIds.join("|") !== prevOrder.join("|")) {
+        dayObj.feedOrder = allIds;
+        changed = true;
+      }
+      if (changed) saveState();
     }
 
     let trFromCoord = null, trToCoord = null, trSearchSide = "from", trRouteCache = null;
@@ -8446,6 +8411,15 @@
     // 구간 한쪽 끝 — side 'to' = 앞 일정에서 나가는 지점, 'from' = 뒤 일정에 들어가는 지점
     function betweenEndpointOf(it, side) {
       if (!it || isMemoItem(it)) return null;
+      // 🏨 예약 자동 카드(숙소 출발·복귀) — 구간의 끝은 '호텔'이다 (카드 글씨의 출발·복귀는 뺄다)
+      if (it.virtual && it.autoCard) {
+        const name = String(it.hotelName || "").trim()
+          || String(it.place || "").replace(/^🏨\s*/, "").replace(/\s*(출발|복귀)$/, "").trim();
+        if (!name) return null;
+        let lat = betweenNum(it.lat), lng = betweenNum(it.lng);
+        if (lat == null || lng == null) { const c = betweenCoordsByName(name); if (c) { lat = c.lat; lng = c.lng; } }
+        return { id: String(it.id), name, lat, lng };
+      }
       if (!betweenIsMoveItem(it)) {
         const name = cleanPlaceName(it.place) || String(it.place || "").trim();
         if (!name) return null;
@@ -8531,13 +8505,14 @@
       </div>`;
     }
 
-    // 화면에 놓인 순서에서 '위치가 있는 카드'끼리 이어 붙일 커넥터 자리 계산 (메모·예약 카드는 건너뛴다)
+    // 화면에 그려지는 순서에서 '위치가 있는 카드'끼리 이어 붙일 커넥터 자리 계산 (메모는 건너뛴다)
+    // 🏨🚆 예약 자동 카드도 한 칸으로 센다 — 호텔 다음 일정, 일정 다음 호텔 앞에도 길찾기가 생긴다
     function betweenConnectorPlan(dayObj, entries, editing) {
       const plan = new Map();
       let prev = -1;
       (entries || []).forEach((e, i) => {
         const it = e && e.it;
-        if (!it || isMemoItem(it) || e.virtual) return;
+        if (!it || isMemoItem(it)) return;
         if (prev >= 0) {
           const html = betweenConnectorHtml(dayObj, entries[prev].it, it, editing);
           if (html) plan.set(i - 1, html);
@@ -8569,13 +8544,28 @@
       if (box) box.innerHTML = html ? `<div class="pm-tr-note">${html}</div>` : "";
     }
 
+    // 카드 id로 이 일차의 카드 찾기 — 일반 일정 + 🏨🚆 예약 자동 카드(bkvl-…) 둘 다
+    function betweenDayItemExists(dayObj, id) {
+      const key = String(id);
+      if (((dayObj && dayObj.items) || []).some(it => String(it && it.id) === key)) return true;
+      const m = /^bkvl-(.+?)-(out|ret|dep)(?:-|$)/.exec(key);
+      if (!m) return false;
+      return (state.bookings || []).some(b => String(b && b.id) === m[1]);
+    }
+
+    function betweenItemById(dayObj, id) {
+      const key = String(id);
+      const real = ((dayObj && dayObj.items) || []).find(x => String(x.id) === key);
+      if (real) return real;
+      return bookingTimelineItems(dayObj).find(x => String(x.id) === key) || null;
+    }
+
     function openBetweenRouteModal(fromId, toId) {
       if (!canEdit()) return alert("읽기 전용 권한이라 구간 길찾기를 고를 수 없어요.");
       const dayObj = state.days.find(d => d.day === currentDay);
       if (!dayObj) return;
-      const items = dayObj.items || [];
-      const a = items.find(x => String(x.id) === String(fromId));
-      const b = items.find(x => String(x.id) === String(toId));
+      const a = betweenItemById(dayObj, fromId);
+      const b = betweenItemById(dayObj, toId);
       if (!a || !b) return;
       const from = betweenEndpointOf(a, "to");
       const to = betweenEndpointOf(b, "from");
@@ -8749,7 +8739,7 @@
 
     // 두 일정이 지금도 바로 옆에 붙어 있는지 (메모는 건너뛴다) — 안 붙어 있으면 구간은 없는 것으로 본다
     function betweenPairActive(dayObj, fromId, toId) {
-      const list = (dayObj && dayObj.items) || [];
+      const list = viewDayFeed(dayObj, null).map(e => e.it);
       let prev = null;
       for (let i = 0; i < list.length; i++) {
         const it = list[i];
@@ -8765,11 +8755,11 @@
       (state.days || []).forEach(day => {
         const store = day && day.betweenRoutes;
         if (!store || typeof store !== "object" || Array.isArray(store)) return;
-        const ids = new Set((day.items || []).map(it => String(it && it.id)));
         Object.keys(store).forEach(key => {
           const cut = key.indexOf("__");
           if (cut < 0) { delete store[key]; return; }
-          if (!ids.has(key.slice(0, cut)) || !ids.has(key.slice(cut + 2))) delete store[key];
+          const fromId = key.slice(0, cut), toId = key.slice(cut + 2);
+          if (!betweenDayItemExists(day, fromId) || !betweenDayItemExists(day, toId)) delete store[key];
         });
         if (!Object.keys(store).length) delete day.betweenRoutes;
       });
@@ -9531,7 +9521,6 @@
         try { inner.scrollLeft = target; } catch {}
       }
     }
-    document.getElementById("planb-toggle").addEventListener("change", renderTimeline);
 
     /* =====================================================================
        🗺️ 지도 엔진 — 카카오맵(기본) · Leaflet(폴백)
@@ -13582,6 +13571,9 @@
             out.push({
               id: "bkvl-" + b.id + "-out-" + date,
               virtual: true, scheduled: true, pin: "first", bookingId: b.id, autoCard: "out",
+              hotelName: hotel,
+              lat: (coord && Number.isFinite(Number(coord.lat))) ? Number(coord.lat) : null,
+              lng: (coord && Number.isFinite(Number(coord.lng))) ? Number(coord.lng) : null,
               time: depTime,
               place: `🏨 ${hotel} 출발`,
               moveMode: est?.moveMode || "",
@@ -13610,6 +13602,9 @@
             out.push({
               id: "bkvl-" + b.id + "-ret-" + date,
               virtual: true, scheduled: true, pin: "last", bookingId: b.id, autoCard: "ret",
+              hotelName: hotel,
+              lat: (coord && Number.isFinite(Number(coord.lat))) ? Number(coord.lat) : null,
+              lng: (coord && Number.isFinite(Number(coord.lng))) ? Number(coord.lng) : null,
               time: retTime,
               place: `🏨 ${hotel} 복귀`,
               moveMode: est?.moveMode || "",
@@ -18923,40 +18918,6 @@
       return { ...est, apparentMax: apparentFromDry(est.max, est.min), apparentMin: apparentFromDry(est.max, est.min) };
     }
 
-    function planBHeadline() {
-      const t = tripTempRange();
-      if (!t || typeof t.max !== "number") return { title: "☔ 플랜 B", sub: "우천·실내 대체", full: "☔ 플랜 B (우천·실내 대체)" };
-      if (t.max <= 10) return { title: "☔ 플랜 B", sub: "우천·한파 대체", full: "☔ 플랜 B (우천·한파 대체)" };
-      if (typeof t.apparentMax === "number" && t.apparentMax >= HEATWAVE_APPARENT) return { title: "☀️ 플랜 B", sub: "우천·폭염 대체", full: "☀️ 플랜 B (우천·폭염 대체)" };
-      return { title: "☔ 플랜 B", sub: "우천·실내 대체", full: "☔ 플랜 B (우천·실내 대체)" };
-    }
-
-    function updatePlanBBar() {
-      const h = planBHeadline();
-      const titleEl = document.getElementById("planb-bar-title");
-      const subEl = document.getElementById("planb-bar-sub");
-      if (titleEl) titleEl.textContent = h.title;
-      if (subEl) subEl.textContent = h.sub;
-    }
-
-    function dynamicPlanBTitle(dayObj) {
-      const h = planBHeadline();
-      const tail = String(dayObj?.planBTitle || "").replace(/^.*?플랜\s*B\s*:?\s*/, "").trim();
-      return tail ? `${h.full} — ${tail}` : h.full;
-    }
-
-    function planBTipLine() {
-      const t = tripTempRange();
-      if (!t || typeof t.max !== "number") return "";
-      if (t.max <= 10) {
-        return `<div style="margin-top:7px;font-size:12px;color:#1e40af;line-height:1.5;">🧊 최고 ${t.max}°C · 한파 대비 — 야외 일정은 실내 온천·전시·카페로 돌리고, 대기 시간엔 핫팩·장갑을 챙기세요.</div>`;
-      }
-      if (typeof t.apparentMax === "number" && t.apparentMax >= HEATWAVE_APPARENT) {
-        return `<div style="margin-top:7px;font-size:12px;color:#1e40af;line-height:1.5;">🔥 체감 최고 ${Math.round(t.apparentMax)}°C (기온 ${t.max}°C) · 폭염 대비 — 12~16시 야외 일정은 실내로 옮기고 물·양산·선크림을 챙기세요.</div>`;
-      }
-      return `<div style="margin-top:7px;font-size:12px;color:#1e40af;line-height:1.5;">🌦️ 최고 ${t.max}°C · 무난한 편 — 비만 피하면 실내·실외 모두 가능해요.</div>`;
-    }
-
     /* =====================================================================
        공항 환복 체크 (한국 ↔ 현지 기온 차)
        ===================================================================== */
@@ -20903,7 +20864,7 @@
     function buildPcTimeline() {
       const panel = document.getElementById("tab-timeline");
       if (!panel) return;
-      const leftSel = [".day-tabs", ".tl-map-card", ".map-action-row", ".map-help-row", "#map-hours-stamp", ".tl-planb-row", "#planb-content", "#add-btns-row", ".tl-places-row"];
+      const leftSel = [".day-tabs", ".tl-map-card", ".map-action-row", ".map-help-row", "#map-hours-stamp", ".tl-edit-mode-row", "#add-btns-row", ".tl-places-row"];
       const rightSel = ["#timeline-list", "#lodging-rec-box", ".tl-foot-edit-row", ".tl-foot-row"];
       let left = panel.querySelector(".tl-pc-left");
       let right = panel.querySelector(".tl-pc-right");
