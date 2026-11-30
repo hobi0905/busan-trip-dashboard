@@ -6524,12 +6524,6 @@
       setTimeout(() => { try { searchBookingHotelCoords(); } catch (e) {} }, 120);
     }
 
-    // 하루 일정의 화면 순서 = 저장된 배열 순서 그대로 (1·2·3·4 번호·지도 핀 순서와 같아진다)
-    // 📝 메모도 자기 자리에 그대로 그린다 — 시간이 없어도 자리를 지킨다.
-    function dayFeedOrder(items) {
-      return (items || []).map((it, idx) => ({ it, idx, virtual: false }));
-    }
-
     // 🔢 방문 번호 — 일정 배열 순서대로 1·2·3·4 (📝 메모는 번호를 받지 않아 지도 핀 번호가 밀리지 않는다)
     function dayItemNumbers(dayObj) {
       const nums = new Map();
