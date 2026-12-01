@@ -15858,6 +15858,8 @@
       await pullFromCloud(true, syncId);
       // 첫 진입이 남의 여행(기본 부산 여행 등)에 떨어졌으면 내 여행으로 데려간다
       try { await maybeOpenMyTripAtBoot(syncId); } catch (e) { console.warn("entry trip", e); }
+      // 그 사이 다른 여행으로 넘어갔으면 그 여행의 startSupabase 가 실시간 채널을 맡는다
+      if (syncId !== currentSyncId) return;
 
       if (sbChannel) sbClient.removeChannel(sbChannel);
       sbChannel = sbClient
