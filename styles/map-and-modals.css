@@ -1,0 +1,161 @@
+/* 지도 카드·모달·룰렛·숙박 추천·자동완성 등 컴포넌트 */
+
+/* ===== 🎰 룰렛 인원·기간·동행 유형 ===== */
+.roul-set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.roul-set-grid label { font-size: 10.5px; font-weight: 800; color: var(--muted); display: block; margin-bottom: 3px; }
+.roul-set-grid select { width: 100%; font-size: 12px; padding: 7px 8px; border-radius: 9px; border: 1px solid var(--border); background: #fff; font-family: inherit; }
+.roul-party-wrap { margin-bottom: 9px; }
+.roul-party-wrap .rp-head { font-size: 10.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+.roul-party-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.roul-party { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 700; color: #475569; font-family: inherit; cursor: pointer; line-height: 1.2; }
+.roul-party.active { background: var(--ocean-soft); border-color: var(--ocean); color: var(--ocean-dark); }
+.roul-cost-total { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+
+/* ===== 🏨 숙박 권역 추천 ===== */
+.lodg-rec-card .lr-row { display: flex; gap: 8px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--border); }
+.lodg-rec-card .lr-row:last-child { border-bottom: none; }
+.lodg-rec-card .lr-rank { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; background: var(--ocean-soft); color: var(--ocean-dark); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.lodg-rec-card .lr-name { font-size: 14px; font-weight: 800; }
+.lodg-rec-card .lr-why { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.lodg-rec-card .lr-meta { font-size: 11px; color: var(--ocean-dark); font-weight: 700; margin-top: 3px; }
+.lodg-rec-card .lr-btn { font-size: 11px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; }
+
+/* ===== ✏️ 일정 편집 (컴팩트 행 + ≡ 드래그) ===== */
+.tl-edit-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; background: transparent; }
+.tl-edit-del { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; border: none; background: #ef4444; color: #fff; font-size: 19px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0 0 3px; font-family: inherit; }
+.tl-edit-del:active { transform: scale(0.94); }
+.tl-edit-card { flex: 1; min-width: 0; background: #f3f4f6; border-radius: 14px; padding: 11px 14px; cursor: pointer; }
+.tl-edit-cat { font-size: 11.5px; color: #94a3b8; font-weight: 700; margin-bottom: 3px; }
+.tl-edit-place { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.35; }
+/* ≡ 손잡이 — iOS Safari 에서도 누르는 즉시 잡히도록 터치 제스처를 모두 끈다 */
+.tl-edit-handle, .tl-drag-handle { width: 34px; height: 44px; flex: 0 0 34px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #cbd5e1; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; letter-spacing: -1px; }
+.tl-edit-handle:active, .tl-drag-handle:active { cursor: grabbing; color: var(--ocean); }
+.tl-edit-row { transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.3, 1); }
+/* 드래그 중인 행은 자리만 차지하고(순서 계산용) 보이지 않는다 — 들린 카드는 .tl-drag-ghost 가 그린다 */
+.tl-edit-row.tl-drag-slot { visibility: hidden; }
+.tl-edit-row.dragging { opacity: 0.55; }
+.tl-edit-row.drag-over .tl-edit-card { box-shadow: inset 0 0 0 2px var(--ocean); }
+/* ✏️ 들림 효과 (참고 사진 IMG_1013) — 흰 배경 + scale(1.03) + 뚜렷한 그림자 + z-index 100 */
+.tl-drag-ghost { position: fixed; left: 0; top: 0; z-index: 100; margin: 0; pointer-events: none; will-change: transform; }
+.tl-drag-ghost .tl-drag-ghost-in { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 11px 14px; background: #ffffff; border-radius: 14px; box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18); transform: scale(1.03); transform-origin: center center; animation: tl-lift-in 130ms ease-out; }
+.tl-drag-ghost .tl-edit-cat { font-size: 11.5px; color: #94a3b8; font-weight: 700; margin-bottom: 3px; }
+.tl-drag-ghost .tl-edit-place { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.35; }
+@keyframes tl-lift-in {
+  from { transform: scale(0.99); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10); }
+  to { transform: scale(1.03); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18); }
+}
+/* 드래그 중 페이지 전체에서 글자 선택·롱프레스 메뉴를 막는다 */
+body.tl-dragging, body.tl-dragging * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+/* 📋 일정 복사 버튼 — [−] [카드] [📋] [≡] 순서로 컴팩트하게 */
+.tl-edit-copy { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; border: none; background: #e0f2fe; color: #0369a1; font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.tl-edit-copy:active { transform: scale(0.94); background: #bae6fd; }
+/* 좁은 아이폰(375~390px)에서도 [−][카드][📋][≡] 가 잘리지 않게 여백·버튼을 줄인다 */
+@media (max-width: 390px) {
+  .tl-edit-row { gap: 6px; }
+  .tl-edit-del, .tl-edit-copy { width: 28px; height: 28px; flex-basis: 28px; }
+  .tl-edit-del { font-size: 17px; }
+  .tl-edit-copy { font-size: 14px; }
+  .tl-edit-handle, .tl-drag-handle { width: 30px; flex-basis: 30px; font-size: 18px; }
+  .tl-edit-card { padding: 10px 11px; }
+}
+/* 📋 복사 직후 그 행을 잠깐 강조 */
+.tl-just-copied { animation: tlJustCopied 1.6s ease; border-radius: 16px; }
+@keyframes tlJustCopied {
+  0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.55); }
+  35% { box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.28); }
+  100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+}
+/* 짧은 안내 문구 — 화면 아래에서 떠 있다가 사라진다 */
+#app-toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 14px); max-width: min(520px, calc(100vw - 32px)); background: rgba(15, 23, 42, 0.94); color: #fff; font-size: 13px; font-weight: 700; line-height: 1.5; padding: 11px 16px; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3); text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 2600; }
+#app-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.tl-edit-row.tl-edit-virtual { opacity: 0.95; }
+.tl-edit-row.tl-edit-virtual .tl-edit-card { background: #e0f2fe; }
+/* 🔗 예약 카드의 복사 자리 — 누를 수 없는 표식 (예약 내역에서 자동으로 들어온 카드) */
+.tl-edit-virtual-tag { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; background: #e0f2fe; color: #0369a1; font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center; -webkit-user-select: none; user-select: none; }
+@media (max-width: 430px) {
+  .tl-edit-virtual-tag { width: 28px; height: 28px; flex-basis: 28px; font-size: 13px; }
+}
+.tl-edit-hint { font-size: 11px; color: var(--muted); margin: 0 0 10px; text-align: center; }
+/* 좁은 화면에서도 '✏️ 일정 편집'이 넓은 칸을 채운다 */
+@media (max-width: 430px) {
+  #edit-mode-btn { font-size: 14.5px !important; padding: 0 10px !important; }
+}
+
+/* ===== 일정 카드 접힘/펼침 ===== */
+.card.tl-collapsible { cursor: pointer; }
+.tl-fold-cue { font-size: 11px; color: var(--muted); font-weight: 700; margin-left: auto; white-space: nowrap; }
+/* ⏱️ '이동' 카드의 이동 시간 — 접힌 카드에서도 보인다 (펼치면 상세 줄에 있으니 중복하지 않는다) */
+.tl-eta {
+  display: inline-block; font-size: 11.5px; font-weight: 800; line-height: 1.5;
+  color: var(--ocean-dark); background: var(--ocean-soft); border: 1px solid var(--ocean-border);
+  border-radius: 999px; padding: 2px 9px; margin: 0 0 4px;
+}
+.card.tl-open .tl-eta { display: none; }
+/* ===== 🧭 일정 사이 구간 길찾기 커넥터 ===== */
+.tl-br { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.tl-br-edit { margin: -4px 0 5px; }
+.tl-br-btn { font-family: inherit; font-size: 11px; font-weight: 800; line-height: 1.5; letter-spacing: -0.2px; color: var(--muted); background: transparent; border: 1px dashed var(--border); border-radius: 999px; padding: 2px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tl-br-btn:active { background: var(--ocean-soft); }
+.tl-br-set .tl-br-btn { color: var(--ocean-dark); border-style: solid; border-color: var(--ocean-border); background: var(--ocean-soft); }
+.tl-br-clear { font-family: inherit; font-size: 10.5px; font-weight: 800; color: #94a3b8; background: #fff; border: 1px solid var(--border); border-radius: 999px; width: 20px; height: 20px; line-height: 1; padding: 0; cursor: pointer; flex: 0 0 auto; }
+.tl-br-clear:active { background: var(--danger-bg); color: var(--danger); }
+/* 보기 모드 화살표·이동시간은 카드 사이 가운데에 (편집 모드 버튼과 같은 중심선) */
+.tl-br-view { flex-direction: column; align-items: center; justify-content: center; text-align: center; width: 100%; margin: -2px 0 7px; }
+.tl-br-arrow { font-family: inherit; font-size: 11px; font-weight: 800; line-height: 1.4; color: var(--ocean-dark); background: #f8fafc; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; cursor: pointer; white-space: nowrap; }
+.tl-br-arrow:active { background: var(--ocean-soft); }
+.tl-br-view.tl-br-open .tl-br-arrow { background: var(--ocean-soft); border-color: var(--ocean-border); }
+.tl-br-detail { margin: 4px auto 0; max-width: min(100%, 340px); padding: 5px 10px; font-size: 11px; line-height: 1.55; color: var(--muted); background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--ocean-border); border-radius: 9px; word-break: keep-all; text-align: center; box-sizing: border-box; }
+.tl-br-detail .tl-br-fare { font-weight: 800; color: var(--ocean-dark); }
+.tl-br-detail .tl-br-mode { font-weight: 600; }
+.br-sheet { max-width: 520px; }
+.br-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.br-endpoints { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; font-weight: 800; color: var(--text); background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; margin-bottom: 9px; }
+.br-endpoints .br-arrow { color: var(--ocean-dark); }
+.br-endpoints .br-ep { min-width: 0; overflow-wrap: anywhere; }
+.br-hint { font-size: 11px; color: var(--muted); font-weight: 600; margin: 8px 0 8px; line-height: 1.5; text-align: center; }
+.br-clear-btn { width: 100%; font-family: inherit; font-size: 12px; font-weight: 800; color: var(--danger); background: var(--danger-bg); border: 1px solid #fecaca; border-radius: 12px; padding: 8px 10px; cursor: pointer; }
+.tl-extra { display: none; }
+.card.tl-open .tl-extra { display: block; }
+/* 접힌 카드는 장소·메모만 깔끔하게 */
+/* 접힌 카드에서도 대표 사진 1장은 보인다 (조금 작게) */
+.card.tl-collapsible:not(.tl-open) .ph-slot .ph-thumb { width: 56px; height: 56px; border-radius: 12px; }
+.tl-body .ph-slot .ph-thumb { cursor: zoom-in; }
+.card.tl-collapsible:not(.tl-open) { padding-top: 13px; padding-bottom: 13px; }
+.card.tl-collapsible:not(.tl-open) .tl-memo { margin-bottom: 0; }
+.tl-extra-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+
+/* ===== 📝 메모 — 시간 없는 메모 카드 · 편집기 ===== */
+.btn-memo { background: #fff7ed; color: #b45309; border: 1px solid #fed7aa; font-weight: 800; }
+.btn-memo:active { background: #ffedd5; }
+.memo-sheet { background: #fffdf7; }
+.memo-title-input { width: 100%; margin-bottom: 8px; font-weight: 700; }
+.memo-body-input { width: 100%; margin-bottom: 8px; line-height: 1.62; min-height: 112px; resize: vertical; }
+.memo-hint { font-size: 11px; color: #92400e; background: #fffbeb; border: 1px dashed #fcd34d; border-radius: 10px; padding: 7px 9px; line-height: 1.5; margin-bottom: 10px; }
+.card.tl-memo-card { background: linear-gradient(180deg, #fffdf5 0%, #fffaef 100%); border: 1px solid #fde68a; border-left: 4px solid #f59e0b; padding: 11px 14px; }
+/* 📝 아이콘 바로 옆에서 글씨가 시작된다 · 보기 모드에는 조작 버튼을 두지 않는다 */
+.tl-memo-body { display: flex; align-items: baseline; gap: 7px; }
+.tl-memo-ico { flex: 0 0 auto; font-size: 13.5px; line-height: 1.4; }
+.tl-memo-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tl-memo-title { font-size: 14px; font-weight: 800; color: #78350f; overflow-wrap: anywhere; }
+.tl-memo-text { font-size: 13px; color: #4b3f31; line-height: 1.62; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tl-memo-empty { color: #b0885a; }
+.tl-edit-row.tl-edit-memo .tl-edit-card { background: #fffdf5; box-shadow: inset 0 0 0 1px #fde68a; }
+.tl-edit-memo-line { display: flex; align-items: baseline; gap: 6px; }
+.tl-edit-row.tl-edit-memo .tl-edit-place { font-size: 14px; flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* ===== 🔎 연관검색어 (공통 자동완성) ===== */
+.ac-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
+.row > .ac-wrap { flex: 1 1 auto; }
+.ac-list { position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 60; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 26px rgba(15,23,42,0.16); max-height: 236px; overflow-y: auto; display: none; }
+.ac-list.open { display: block; }
+.ac-item { display: flex; align-items: center; gap: 7px; padding: 8px 10px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+.ac-item:last-child { border-bottom: none; }
+.ac-item.active, .ac-item:active { background: var(--ocean-soft); }
+.ac-item .ac-ico { flex: 0 0 auto; font-size: 13px; }
+.ac-item .ac-main { flex: 1; min-width: 0; }
+.ac-item .ac-nm { font-weight: 800; color: #0f172a; }
+.ac-item .ac-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-empty { padding: 9px 10px; font-size: 11.5px; color: var(--muted); }
+
+/* ===== 메모 넉넉한 입력칸 ===== */
+textarea.pm-memo { min-height: 88px; resize: vertical; line-height: 1.5; padding: 9px 11px; border-radius: 11px; }

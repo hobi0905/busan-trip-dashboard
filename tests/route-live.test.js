@@ -9,7 +9,8 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 
 process.on("unhandledRejection", () => {});
 
-const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { appHtml } = require("./helpers/app-html");
+const html = appHtml();
 
 const FAKE_RE = /실내 식당가|백화점 식당가|백화점 카페|쇼핑몰 맛집|쇼핑몰 카페|로컬 맛집|시장 먹거리|국밥·분식집|소문난 식당|실내 카페|서점 카페|감성 카페$|로스터리 카페$|시내 도착|대표 실내 미술관|핵심 랜드마크|일차 여유|일차 실내 전시|현지 인기 맛집|감성 카페로|여유로운 오후/;
 

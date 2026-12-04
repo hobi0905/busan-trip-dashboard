@@ -9,7 +9,8 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 // 테스트는 오프라인 — 클라우드 fetch 실패로 생기는 미처리 rejection은 무시한다
 process.on("unhandledRejection", () => {});
 
-const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { appHtml } = require("./helpers/app-html");
+const html = appHtml();
 const errors = [];
 const vc = new VirtualConsole();
 vc.on("jsdomError", (e) => errors.push("jsdomError: " + ((e.detail && e.detail.stack) || e.stack || e.message)));
