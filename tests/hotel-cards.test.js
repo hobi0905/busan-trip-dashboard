@@ -9,7 +9,8 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 
 process.on("unhandledRejection", () => {});
 
-const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { appHtml } = require("./helpers/app-html");
+const html = appHtml();
 const errors = [];
 const vc = new VirtualConsole();
 vc.on("jsdomError", (e) => errors.push("jsdomError: " + ((e.detail && e.detail.stack) || e.stack || e.message)));

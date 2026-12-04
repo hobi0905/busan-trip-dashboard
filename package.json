@@ -1,0 +1,12 @@
+{
+  "name": "busan-trip-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "국내·해외 여행 일정·동선 지도·경비 정산·추천 루트 웹 대시보드 (빌드 없는 ES 모듈, GitHub Pages 배포)",
+  "scripts": {
+    "test": "node tests/smoke.test.js && node tests/entry-flow.test.js && node tests/hotel-cards.test.js && node tests/route-live.test.js && node tests/esm-boot.test.js && node tests/modules.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

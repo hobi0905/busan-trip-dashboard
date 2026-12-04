@@ -13,7 +13,8 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 
 process.on("unhandledRejection", () => {});
 
-const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { appHtml } = require("./helpers/app-html");
+const html = appHtml();
 const sha256Hex = (s) => nodeCrypto.createHash("sha256").update(String(s), "utf8").digest("hex");
 const results = [];
 const ok = (name, cond, extra) => results.push({ name, pass: !!cond, extra });
