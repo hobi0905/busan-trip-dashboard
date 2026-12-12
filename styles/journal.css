@@ -22,7 +22,7 @@ h1, h2, h3, .trip-title, .sec-title, .sheet-title, .tl-place, .hr-place, .pcs-tr
 }
 .sec-title { font-weight: 800; letter-spacing: -0.02em; }
 .kicker,
-.hd-kicker, .plabel, .ht-meta, .hd-stamp .sk {
+.hd-kicker, .ht-meta, .hd-stamp .sk {
   letter-spacing: 0.16em;
 }
 
@@ -54,26 +54,7 @@ h1, h2, h3, .trip-title, .sec-title, .sheet-title, .tl-place, .hr-place, .pcs-tr
 }
 .kick-ic svg { width: 12px; height: 12px; display: block; }
 
-/* 배경(테마) 팔레트 */
-.palette { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
-.palette .plabel { font-size: 7.5px; font-weight: 700; text-transform: uppercase; color: var(--faint); margin-right: 1px; }
-.pdot {
-  width: 10px; height: 10px; padding: 0; border: none; border-radius: 50%;
-  background: var(--pc, #c85a32); cursor: pointer; flex: 0 0 auto;
-  box-shadow: inset 0 0 0 1px rgba(38, 30, 24, 0.15);
-  transition: width 0.12s ease, height 0.12s ease;
-}
-.pdot.on {
-  width: 13px; height: 13px;
-  box-shadow: inset 0 0 0 1px var(--ocean-border), 0 0 0 2px var(--bg), 0 0 0 3px var(--ocean-border);
-}
-.padd {
-  width: 14px; height: 14px; padding: 0; border-radius: 50%;
-  border: 1px dashed rgba(38, 30, 24, 0.26); background: none;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-family: inherit; font-size: 9px; line-height: 1; color: var(--muted); cursor: pointer; flex: 0 0 auto;
-}
-.padd:active { background: var(--surface-2); }
+/* 배경(테마) 팔레트는 ⚙️ 설정 모달 안에서만 고른다 (상단 미니 팔레트 제거) */
 
 .hd-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .hd-title-row .trip-title {
@@ -482,7 +463,6 @@ body.view-pc .home-sheet .sheet-handle, body.view-pc .home-sheet .sheet-more, bo
 @media (max-width: 380px) {
   .ht-title { font-size: 26px; }
   .hd-title-row .trip-title { font-size: 22px; }
-  .palette .plabel { display: none; }
 }
 
 

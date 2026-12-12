@@ -48,10 +48,10 @@ export function mixHex(hex, targetHex, ratio) {
   const b = Math.round(b1 * (1 - ratio) + b2 * ratio);
   return "#" + [r, g, b].map(x => x.toString(16).padStart(2, "0")).join("");
 }
-// 팔레트 점(·) 표시 — 지금 고른 색에만 링을 두른다
+// 테마 칩 표시 — ⚙️ 설정 모달에서 지금 고른 색에만 링을 두른다 (상단 미니 팔레트는 없음)
 export function syncPaletteDots(base) {
   const now = String(base || DEFAULT_THEME).toLowerCase();
-  document.querySelectorAll(".pdot[data-pc], .theme-chip[data-pc]").forEach((dot) => {
+  document.querySelectorAll(".theme-chip[data-pc]").forEach((dot) => {
     const pc = String(dot.getAttribute("data-pc") || "").toLowerCase();
     dot.classList.toggle("on", pc === now);
     dot.setAttribute("aria-pressed", pc === now ? "true" : "false");
