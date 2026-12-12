@@ -29,6 +29,7 @@
  "src/services/mapEngine.js",
  "src/ui/dayMap.js",
  "src/ui/pinMerge.js",
+ "src/ui/icons.js",
  "src/ui/home.js",
  "src/ui/expenses.js",
  "src/ui/weather.js",

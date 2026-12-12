@@ -1,32 +1,52 @@
 /* 기본값·타이포·버튼·폼·상단/하단 내비게이션 */
+/* 2026-12 리뉴얼 — 기본 테마는 '크림톤 트래블 저널'(리넨 크림 + 테라코타).
+   --ocean 계열 이름은 그대로 두고 값만 테라코타로 바꿔 기존 컴포넌트가 모두 같은 포인트 색을 쓴다. */
 :root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --ocean: #0284c7;
-  --ocean-dark: #0369a1;
-  --ocean-light: #e0f2fe;
-  --ocean-soft: #f0f9ff;
-  --ocean-border: #bae6fd;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --success: #059669;
-  --success-bg: #ecfdf5;
-  --warn: #d97706;
-  --warn-bg: #fffbeb;
-  --danger: #dc2626;
-  --danger-bg: #fef2f2;
+  --bg: #faf5ec;
+  --surface: #fffdf9;
+  --surface-2: #f2e9db;
+  --surface-3: #f7f0e4;
+  --ocean: #c85a32;
+  --ocean-dark: #ad4c29;
+  --ocean-light: #f7e3d8;
+  --ocean-soft: #fbeee6;
+  --ocean-border: #ebc9b8;
+  --text: #261e18;
+  --muted: #786b5e;
+  --faint: #9a8a75;
+  --border: rgba(38, 30, 24, 0.12);
+  --border-strong: rgba(38, 30, 24, 0.2);
+  --success: #4a6b53;
+  --success-bg: #edf2ea;
+  --warn: #a87a16;
+  --warn-bg: #fbf2dd;
+  --danger: #b4402c;
+  --danger-bg: #fbece7;
   --radius: 16px;
-  --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 26px -24px rgba(74, 48, 28, 0.55);
+  --serif: "Noto Serif KR", "Noto Serif CJK KR", "Apple SD Gothic Neo", serif;
+  --paper-wash-a: #fbe8cf;
+  --paper-wash-b: rgba(200, 90, 50, 0.16);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23g)' opacity='0.13'/%3E%3C/svg%3E");
+  --grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23g)' opacity='0.075'/%3E%3C/svg%3E");
 }
+
+/* 숫자는 자리수가 흔들리지 않게 tabular-nums */
+.card, .pill, .sum-val, .tl-cost, .expense-item, .legend, .home-sheet, .home-top, #tab-expenses, .pcs-nav, .bottom-nav { font-variant-numeric: tabular-nums; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--grain-soft), radial-gradient(120% 320px at 50% -140px, var(--paper-wash-a) 0%, rgba(250, 245, 236, 0) 62%);
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, scroll;
+  background-blend-mode: multiply, normal;
   color: var(--text);
   padding-bottom: 84px;
   line-height: 1.45;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
 }
 .container { max-width: 560px; margin: 0 auto; }
 

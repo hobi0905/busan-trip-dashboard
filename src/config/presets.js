@@ -771,7 +771,7 @@ export function buildAustraliaSample() {
       country: "호주",
       countryCode: "AU",
       sampleTrip: true,
-      themeColor: "#0284c7",
+      themeColor: "#c85a32",
       note: "ETA 사전 승인 · 여권 6개월 · O형 3핀 어댑터 반영"
     },
     days,

@@ -49,7 +49,7 @@ function buildBundle() {
 
 /** styles/*.css 세 개를 원래 캐스케이드 순서대로 <style> 하나로 합친다. */
 function buildCss() {
-  const files = ["styles/base.css", "styles/layout.css", "styles/map-and-modals.css"];
+  const files = ["styles/base.css", "styles/layout.css", "styles/map-and-modals.css", "styles/journal.css"];
   return files.map((rel) => `/* ── ${rel} ── */\n` + fs.readFileSync(path.join(ROOT, rel), "utf8")).join("\n");
 }
 
@@ -62,7 +62,7 @@ function appHtml() {
   }
   return html
     .replace(
-      /\s*<link rel="stylesheet" href="styles\/(?:base|layout|map-and-modals)\.css" \/>/g,
+      /\s*<link rel="stylesheet" href="styles\/(?:base|layout|map-and-modals|journal)\.css" \/>/g,
       ""
     )
     .replace("</head>", () => "<style>\n" + buildCss() + "\n</style>\n</head>")
