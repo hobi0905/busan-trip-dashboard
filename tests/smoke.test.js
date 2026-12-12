@@ -496,6 +496,27 @@ setTimeout(async () => {
     // 33) 🧾 상단 고정 요약 제거 → 경비/체크 탭으로
     const headerHtml = html.slice(html.indexOf("<header class=\"sticky-header\""), html.indexOf("</header>"));
     ok("헤더에서 경비·예약 요약 제거", !/summary-strip/.test(headerHtml) && !/총 예상 경비/.test(headerHtml) && !/예약 완료/.test(headerHtml), "");
+
+    // 33-1) ✂️ 상단 미니 배경색 팔레트 제거 (헤더·홈 커버) — ⚙️ 설정 모달의 색 변경은 그대로
+    const homeTopHtml = html.slice(html.indexOf('<div class="home-top">'), html.indexOf('<div class="home-stage">'));
+    ok("헤더에 미니 배경 팔레트 없음", !/class="palette"/.test(headerHtml) && !/pdot|padd|>배경</.test(headerHtml), "");
+    ok("홈 커버에 미니 배경 팔레트 없음", homeTopHtml.length > 0 && !/class="palette"/.test(homeTopHtml) && !/pdot|padd/.test(homeTopHtml), "");
+    ok("화면 어디에도 팔레트 점 없음", w.document.querySelectorAll(".palette, .pdot, .padd").length === 0,
+      String(w.document.querySelectorAll(".palette, .pdot, .padd").length));
+    ok("팔레트 CSS 정리(죽은 규칙 없음)", !/\.pdot\s*\{|\bpadd\s*\{/.test(html), "");
+    const themeChips = w.document.querySelectorAll("#theme-modal .theme-chip");
+    ok("설정 모달 색상 칩 7종 유지", themeChips.length === 7, String(themeChips.length));
+    ok("설정 모달 직접 색 고르기 유지", !!w.document.getElementById("theme-custom-picker"), "");
+    w.openThemeModal();
+    ok("⚙️ 설정 모달 열림", w.document.getElementById("theme-modal").classList.contains("open"), "");
+    w.selectThemeColor("#0284c7");
+    ok("설정 모달에서 고른 색이 실제 적용", (w.document.documentElement.style.getPropertyValue("--ocean") || "").trim().toLowerCase() === "#0284c7",
+      w.document.documentElement.style.getPropertyValue("--ocean"));
+    ok("고른 색 칩만 on 표시", w.document.querySelector("#theme-modal .theme-chip[data-pc='#0284c7']").classList.contains("on")
+      && w.document.querySelectorAll("#theme-modal .theme-chip.on").length === 1, "");
+    w.selectThemeColor("#c85a32");
+    w.closeThemeModal();
+    ok("⚙️ 설정 모달 닫힘", !w.document.getElementById("theme-modal").classList.contains("open"), "");
     const expCard = w.document.querySelector("#tab-expenses #exp-sum-card");
     ok("경비 탭에 총예상·1인당", expCard && expCard.querySelector("#sum-total") && expCard.querySelector("#sum-per") && /총 예상 경비/.test(expCard.textContent), "");
     const chkCard = w.document.querySelector("#tab-checklist #chk-resv-card");
