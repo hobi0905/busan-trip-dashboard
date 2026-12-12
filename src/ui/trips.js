@@ -293,7 +293,8 @@ export function registerMyTrip(syncId, meta, stamp = false) {
     locked: Boolean(meta?.passHash),
     hostId: meta?.hostId || prev.hostId || "",
     updatedAt: stamp ? new Date().toISOString() : (prev.updatedAt || ""),
-    lastOpenedAt: prev.lastOpenedAt || ""
+    lastOpenedAt: prev.lastOpenedAt || "",
+    memberRole: prev.memberRole || ""
   });
   localStorage.setItem(tripsKeyFor(myProfile.id), JSON.stringify(list));
 }
@@ -334,19 +335,26 @@ export async function syncTripListFromCloud(profileId) {
   if (!client) {
     try { client = window.supabase.createClient(DEFAULT_SB.url, DEFAULT_SB.key); } catch (e) { return []; }
   }
-  const sel = "sync_id,updated_at,meta:data->meta";
+  const sel = "sync_id,updated_at,meta:data->meta,members:data->members";
+  // `data->members` 는 jsonb 배열이라 PostgREST cs(jsonb @>) 필터에 배열을 그대로 넘기면
+  // postgrest-js 가 `cs.{[object Object]}` 로 직렬화해 HTTP 400(invalid input syntax for type json)이 난다.
+  // 문자열로 넘겨 `cs.[{"id":"…"}]` 가 되게 한다.
+  const memberFilter = JSON.stringify([{ id: pid }]);
   const [asHost, asMember] = await Promise.all([
     client.from("trip_dashboards").select(sel).eq("data->meta->>hostId", pid),
-    client.from("trip_dashboards").select(sel).contains("data->members", [{ id: pid }]),
+    client.from("trip_dashboards").select(sel).contains("data->members", memberFilter),
   ]);
   const rows = [];
-  [asHost, asMember].forEach(res => {
+  const collect = (res, asMemberRow) => {
     if (res && res.error) { console.warn("cloud trip list", res.error.message); return; }
     ((res && res.data) || []).forEach(r => {
       if (!r || !r.sync_id || /^__profile__:/.test(r.sync_id)) return;
-      if (!rows.some(x => x.sync_id === r.sync_id)) rows.push(r);
+      if (rows.some(x => x.sync_id === r.sync_id)) return;
+      rows.push({ ...r, __asMember: asMemberRow });
     });
-  });
+  };
+  collect(asHost, false);
+  collect(asMember, true);
   if (!rows.length) return [];
   let stored = [];
   try { stored = JSON.parse(localStorage.getItem(tripsKeyFor(pid)) || "[]").filter(Boolean); } catch { stored = []; }
@@ -357,6 +365,10 @@ export async function syncTripListFromCloud(profileId) {
     if (meta.deleted === true) return;
     const idx = stored.findIndex(t => t.syncId === r.sync_id);
     const prev = idx >= 0 ? stored[idx] : {};
+    // 동반인으로 찾은 여행은 기기에 여행 데이터가 없어 members 목록을 모른다.
+    // 이때 역할을 기억해 두지 않으면 tripRoleOf 가 'guest'로 봐서 내 여행 목록에서 빠진다.
+    const meRow = (Array.isArray(r.members) ? r.members : []).find(m => m && m.id === pid);
+    const memberRole = r.__asMember ? ((meRow && meRow.role) || "viewer") : "";
     const entry = {
       syncId: r.sync_id,
       title: meta.title || prev.title || r.sync_id,
@@ -366,6 +378,7 @@ export async function syncTripListFromCloud(profileId) {
       hostId: meta.hostId || prev.hostId || "",
       updatedAt: r.updated_at || prev.updatedAt || "",
       lastOpenedAt: prev.lastOpenedAt || "",
+      memberRole,
       seed: false
     };
     if (idx >= 0) stored[idx] = entry; else stored.push(entry);
@@ -500,7 +513,10 @@ export function tripRoleOf(syncId) {
   if (!hostId) return "host"; // 호스트 정보가 없는 옛 여행·코드 기본 여행은 내 여행으로 본다
   if (hostId === myProfile.id) return "host";
   const me = tripMembersOf(syncId).find(m => m.id === myProfile.id);
-  return me ? (me.role || "viewer") : "guest";
+  if (me) return me.role || "viewer";
+  // 클라우드에서 동반인으로 찾은 여행 — 기기에 여행 데이터가 아직 없어도 역할을 기억해 둔다
+  if (entry.memberRole) return entry.memberRole;
+  return "guest";
 }
 
 export function tripListRowHtml(t) {

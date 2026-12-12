@@ -29,6 +29,20 @@ const profile = (id, nickname, extra) => Object.assign({
   id, nickname, avatar: "", passHash: "", bio: "", likes: [], updatedAt: new Date().toISOString(),
 }, extra || {});
 
+/* postgrest-js 의 contains() 직렬화를 그대로 흉내낸다.
+   배열을 그대로 넘기면 `cs.{[object Object]}` 가 되어 서버가 400을 내던 실제 버그를 재현한다. */
+const pgContains = (value) => typeof value === "string"
+  ? `cs.${value}`
+  : Array.isArray(value)
+    ? `cs.{${value.join(",")}}`
+    : `cs.${JSON.stringify(value)}`;
+
+// `cs.` 뒤의 JSONB 값을 꺼낸다. 서버와 같이 JSON 이 깨졌으면 null(=400) 로 본다.
+const pgContainsValue = (value) => {
+  const raw = pgContains(value);
+  try { return JSON.parse(raw.slice(3)); } catch { return null; }
+};
+
 /* 가짜 Supabase — 행 저장소 + 늦은 응답(delays) 지원 */
 function makeFakeCloud(seedRows, delays) {
   const rows = JSON.parse(JSON.stringify(seedRows || {}));
@@ -59,7 +73,11 @@ function makeFakeCloud(seedRows, delays) {
           }));
           const filtered = out.filter((r) => q._filters.every(([op, col, val]) => {
             if (op === "eq" && col === "data->meta->>hostId") return r.meta && r.meta.hostId === val;
-            if (op === "cs" && col === "data->members") return (r.members || []).some((m) => m && m.id === val[0].id);
+            if (op === "cs" && col === "data->members") {
+              const want = pgContainsValue(val);              // 실제 서버는 깨진 JSON 이면 HTTP 400
+              if (!Array.isArray(want)) return false;
+              return want.every((w) => (r.members || []).some((m) => m && m.id === w.id));
+            }
             return true;
           }));
           resolve({ data: filtered, error: null });
