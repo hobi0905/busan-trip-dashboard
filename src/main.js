@@ -15,7 +15,7 @@ import { checkInviteFlow, updateAccessGate } from "./ui/profile.js";
 import { registerMyTrip, renderMyTrips } from "./ui/trips.js";
 import { checkTripGoneGate, initSupabaseFromStorage } from "./state/cloudSync.js";
 import { initRecommendSelectors, renderRouteStyleChips } from "./ui/recommend.js";
-import { applyThemeColor } from "./ui/theme.js";
+import { applyThemeColor, DEFAULT_THEME, normalizeThemeColor } from "./ui/theme.js";
 import { ensureAirportOutfitAlert } from "./domain/openingHours.js";
 import { renderExchangeRate } from "./services/exchangeRate.js";
 import { renderPacking } from "./domain/packing.js";
@@ -31,7 +31,9 @@ try {
 } catch (e) { console.warn(e); }
 
 export function renderAll() {
-  applyThemeColor(state.meta?.themeColor || "#0284c7");
+  const themeColor = normalizeThemeColor(state.meta?.themeColor);
+  if (state.meta) state.meta.themeColor = themeColor;
+  applyThemeColor(themeColor);
   registerMyTrip(currentSyncId, state.meta);
   try { ensureAirportOutfitAlert(); } catch (e) { console.warn(e); }
   renderHeader();
@@ -106,5 +108,36 @@ import { refreshBusinessHours } from "./domain/openingHours.js";
 import { checkTripVariables, closeVarModal, syncVarCheck } from "./domain/tripChecks.js";
 import { applyAllBenefits, checkTripBenefits, closeBenefitModal, openBenefitLiveTop, syncBenefitCheck } from "./domain/benefits.js";
 import { pcGoTab, setViewMode } from "./ui/viewMode.js";
+import { fillTripSetupFromRoulette, setRouletteParty, setRouletteTheme } from "./ui/roulette.js";
+import { setPhraseLang } from "./ui/phrasebook.js";
+import { cancelCheckEdit, delCheck, saveCheckEdit, startCheckEdit, toggleCheck } from "./ui/checklist.js";
+import { approveMember, forgetProfile, openUserProfileCard, rejectMember, sendJoinRequest, switchProfile, toggleMyLike } from "./ui/profile.js";
+import { homeFocusPin, setHomeDay } from "./ui/home.js";
+import { deleteTrip, leaveTrip, selectOverseasCountry } from "./ui/trips.js";
+import { pickRecWeatherMode, pickRouteStyle, saveSelectedRecommendations, updateRecommendCount } from "./ui/recommend.js";
+import { chgMenuQty, commitMenuRow, editMenuRow, removeMenuRow, setMenuRowName, setMenuRowPrice } from "./ui/menu.js";
+import { applyTaxiPrediction, pickTransitPlace } from "./ui/transitModal.js";
+import { deleteSavedPlace, editSavedPlace, pickSavedPlaceCoords } from "./ui/placesModal.js";
+import { useLodgingArea } from "./ui/lodging.js";
+import { fillHotelSearchAndSearch, pickBookingHotelCoords, pickBookingHotelName, pickHotelFallbackStation } from "./ui/hotelSchedule.js";
+import { deleteBooking, openBookingModal } from "./ui/hotelCards.js";
+import { cycleStatus, delExpense, fillExpensePayerFull, onExpensePayerInput, openExpenseEditModal } from "./ui/expenses.js";
+import { pickBetweenRoute } from "./ui/betweenRoutes.js";
+import { selectSearchPlace } from "./ui/placeModal.js";
+import { setDay, toggleTimelineCard } from "./ui/timeline.js";
+import { addPackingItem, cancelPackingSetup, chgPackingQty, confirmPackingSetup, delPackingItem, pickPackingChip, reopenPackingSetup, resetPackingChecks, savePackingNow, setPackingName, setPackingQty, togglePackingItem, togglePeriodMode } from "./domain/packing.js";
+import { addCompanion, applyInvitedCompanion, fillInvitedCompanions, removeCompanion, renameCompanion } from "./domain/expenseSplitter.js";
+import { applyGeneratedRoute, removeMustSpot } from "./domain/routeOptimizer.js";
+import { addVariableToItinerary, applyCrowdMemo } from "./domain/tripChecks.js";
+import { cancelAlertEdit, deleteAlert, downloadAlertIcs, saveAlertEdit, startEditAlert, toggleAlertOffset } from "./domain/bookingAlerts.js";
+import { applyBenefitIdx, openBenefitLiveIdx } from "./domain/benefits.js";
+import { switchTrip } from "./state/cloudSync.js";
+import { loadRouteRecommendations, selectRouteRecommendation } from "./services/transitProxy.js";
+import { applySavedPlace } from "./services/places.js";
+import { fxConvert, refreshExchangeRate } from "./services/exchangeRate.js";
+import { clearBetweenRoute, openBetweenRouteModal, toggleBetweenRouteDetail } from "./ui/betweenRoutes.js";
+import { deleteItem, duplicateTimelineItem } from "./ui/timeline.js";
+import { openMenuModal } from "./ui/menu.js";
+import { removeMember, toggleMemberRole } from "./ui/profile.js";
 
-Object.assign(window, { addChecklist, addCustomMenuItem, addExpense, addMustSpot, applyAllBenefits, applyBulkMenuText, applyTransitText, bigMapStep, calcTransitEstimate, changeMyPassword, checkTripBenefits, checkTripVariables, chooseEntry, clearBetweenRouteFromModal, clearRouletteThemes, closeActionHelp, closeAppSyncHelp, closeBenefitModal, closeBetweenRouteModal, closeBigMap, closeBookingModal, closeDangerConfirm, closeExpenseEditModal, closeMembersModal, closeMemoModal, closeMenuModal, closeNewTripModal, closeNewTripSetupModal, closeOverseasSetupModal, closePlaceModal, closePlacePhoto, closePlacesModal, closeProfileModal, closeShareModal, closeThemeModal, closeTransitModal, closeTripTypeModal, closeTripsModal, closeUserProfileCard, closeVarModal, closeWelcomeHostModal, copyNewUserStartUrl, copyShareUrl, createGuidedTrip, createNewTrip, createOverseasTrip, deleteMyProfile, enterAsNewHost, exitJoinGate, exportJson, findBookingHotelCoords, focusSavedPlaceChips, generateNewRoute, goToFreshStart, handleAvatarUpload, handleMenuImageFiles, handleTransitCapture, importJson, jumpToChecklist, logoutCurrentProfile, markRecommendDestEdited, onBookingBookerChange, onBookingNameInput, onBookingPayChange, onBookingScheduleToggle, onRouteEndpointEdited, openActionHelp, openAppSyncHelp, openBenefitLiveTop, openBigMap, openInviteShare, openMembersModal, openMemoModal, openMyPageTab, openNewTripModal, openPlaceModal, openPlacesModal, openProfileModal, openShareModal, openSyncTab, openThemeModal, openTimelineFromHome, openTransitModal, openTripTypeModal, openTripsModal, optimizeMustVisitRoute, pcGoTab, pickTripType, previewBookingRoute, pullFromCloud, pushToCloud, refreshBusinessHours, refreshCityWeather, renameCurrentTrip, renderOverseasPreview, renderTransitPredictions, requestWebNotif, resetDefault, runPlaceRecommend, saveBooking, saveExpenseEdit, saveHomeCity, saveMemoItem, saveMenuSelection, saveMyPageInfo, savePlaceEdit, savePlaceFromModal, saveTransitItem, searchBookingHotelByName, searchBookingHotelCoords, searchPlaceOnMap, searchSavedPlaceAddress, searchTransitPlace, selectThemeColor, setPlaceMode, setProfileMode, setRecommendMode, setRouletteLength, setRoulettePeople, setRouletteRegion, setViewMode, setWeatherPackingView, shareViaNative, spinRoulette, splitExpenseEvenly, submitProfileModal, switchProfileFromJoin, switchTab, syncBenefitCheck, syncBookingApps, syncVarCheck, toggleEditMode, toggleExpenseIncludeFromModal, toggleHomeSheet, toggleProfileForm, toggleRouletteBox, unlockTrip, updateRecommendAfterOptions });
+Object.assign(window, { addChecklist, addCompanion, addCustomMenuItem, addExpense, addMustSpot, addPackingItem, addVariableToItinerary, applyAllBenefits, applyBenefitIdx, applyBulkMenuText, applyCrowdMemo, applyGeneratedRoute, applyInvitedCompanion, applySavedPlace, applyTaxiPrediction, applyTransitText, approveMember, bigMapStep, calcTransitEstimate, cancelAlertEdit, cancelCheckEdit, cancelPackingSetup, changeMyPassword, checkTripBenefits, checkTripVariables, chgMenuQty, chgPackingQty, chooseEntry, clearBetweenRoute, clearBetweenRouteFromModal, clearRouletteThemes, closeActionHelp, closeAppSyncHelp, closeBenefitModal, closeBetweenRouteModal, closeBigMap, closeBookingModal, closeDangerConfirm, closeExpenseEditModal, closeMembersModal, closeMemoModal, closeMenuModal, closeNewTripModal, closeNewTripSetupModal, closeOverseasSetupModal, closePlaceModal, closePlacePhoto, closePlacesModal, closeProfileModal, closeShareModal, closeThemeModal, closeTransitModal, closeTripTypeModal, closeTripsModal, closeUserProfileCard, closeVarModal, closeWelcomeHostModal, commitMenuRow, confirmPackingSetup, copyNewUserStartUrl, copyShareUrl, createGuidedTrip, createNewTrip, createOverseasTrip, cycleStatus, delCheck, delExpense, delPackingItem, deleteAlert, deleteBooking, deleteItem, deleteMyProfile, deleteSavedPlace, deleteTrip, downloadAlertIcs, duplicateTimelineItem, editMenuRow, editSavedPlace, enterAsNewHost, exitJoinGate, exportJson, fillExpensePayerFull, fillHotelSearchAndSearch, fillInvitedCompanions, fillTripSetupFromRoulette, findBookingHotelCoords, focusSavedPlaceChips, forgetProfile, fxConvert, generateNewRoute, goToFreshStart, handleAvatarUpload, handleMenuImageFiles, handleTransitCapture, homeFocusPin, importJson, jumpToChecklist, leaveTrip, loadRouteRecommendations, logoutCurrentProfile, markRecommendDestEdited, onBookingBookerChange, onBookingNameInput, onBookingPayChange, onBookingScheduleToggle, onExpensePayerInput, onRouteEndpointEdited, openActionHelp, openAppSyncHelp, openBenefitLiveIdx, openBenefitLiveTop, openBetweenRouteModal, openBigMap, openBookingModal, openExpenseEditModal, openInviteShare, openMembersModal, openMemoModal, openMenuModal, openMyPageTab, openNewTripModal, openPlaceModal, openPlacesModal, openProfileModal, openShareModal, openSyncTab, openThemeModal, openTimelineFromHome, openTransitModal, openTripTypeModal, openTripsModal, openUserProfileCard, optimizeMustVisitRoute, pcGoTab, pickBetweenRoute, pickBookingHotelCoords, pickBookingHotelName, pickHotelFallbackStation, pickPackingChip, pickRecWeatherMode, pickRouteStyle, pickSavedPlaceCoords, pickTransitPlace, pickTripType, previewBookingRoute, pullFromCloud, pushToCloud, refreshBusinessHours, refreshCityWeather, refreshExchangeRate, rejectMember, removeCompanion, removeMember, removeMenuRow, removeMustSpot, renameCompanion, renameCurrentTrip, renderOverseasPreview, renderTransitPredictions, reopenPackingSetup, requestWebNotif, resetDefault, resetPackingChecks, runPlaceRecommend, saveAlertEdit, saveBooking, saveCheckEdit, saveExpenseEdit, saveHomeCity, saveMemoItem, saveMenuSelection, saveMyPageInfo, savePackingNow, savePlaceEdit, savePlaceFromModal, saveSelectedRecommendations, saveTransitItem, searchBookingHotelByName, searchBookingHotelCoords, searchPlaceOnMap, searchSavedPlaceAddress, searchTransitPlace, selectOverseasCountry, selectRouteRecommendation, selectSearchPlace, selectThemeColor, sendJoinRequest, setDay, setHomeDay, setMenuRowName, setMenuRowPrice, setPackingName, setPackingQty, setPhraseLang, setPlaceMode, setProfileMode, setRecommendMode, setRouletteLength, setRouletteParty, setRoulettePeople, setRouletteRegion, setRouletteTheme, setViewMode, setWeatherPackingView, shareViaNative, spinRoulette, splitExpenseEvenly, startCheckEdit, startEditAlert, submitProfileModal, switchProfile, switchProfileFromJoin, switchTab, switchTrip, syncBenefitCheck, syncBookingApps, syncVarCheck, toggleAlertOffset, toggleBetweenRouteDetail, toggleCheck, toggleEditMode, toggleExpenseIncludeFromModal, toggleHomeSheet, toggleMemberRole, toggleMyLike, togglePackingItem, togglePeriodMode, toggleProfileForm, toggleRouletteBox, toggleTimelineCard, unlockTrip, updateRecommendAfterOptions, updateRecommendCount, useLodgingArea });;;

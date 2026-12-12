@@ -10,6 +10,9 @@
   <link rel="preconnect" href="https://dapi.kakao.com" />
   <link rel="preconnect" href="https://t1.daumcdn.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" />
   <!-- 🗺️ 지도: 카카오맵 JS SDK를 먼저 받고, 실패할 때만 Leaflet/OSM을 폴백으로 내려받는다 (아래 loadKakaoMaps 참고) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
@@ -17,6 +20,7 @@
   <link rel="stylesheet" href="styles/base.css" />
   <link rel="stylesheet" href="styles/layout.css" />
   <link rel="stylesheet" href="styles/map-and-modals.css" />
+  <link rel="stylesheet" href="styles/journal.css" />
 </head>
 <body class="home-mode">
   <script>
@@ -43,25 +47,38 @@
   </div>
   <div class="container">
     <header class="sticky-header">
-      <div class="header-top">
-        <div style="min-width:0;flex:1;">
-          <div class="trip-title" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;" onclick="openTripsModal()">
-            <span id="hdr-title">부산 2박 3일 뚜벅이 여행</span>
-            <span style="font-size:12px;color:var(--muted);">▾</span>
-          </div>
-          <div class="trip-sub" id="hdr-sub">2027.01.31(일) ~ 02.02(화) · 성인 2명</div>
+      <div class="hd-top">
+        <span class="hd-kicker"><span class="kick-ic"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.4c3.3 0 5.9 2.5 5.9 5.7 0 4.1-4.4 7.2-5.9 9.6-1.5-2.4-5.9-5.5-5.9-9.6 0-3.2 2.6-5.7 5.9-5.7z" fill="var(--d-back,#F7C9B1)"/><path d="M12 3.4c3.3 0 5.9 2.5 5.9 5.7 0 4.1-4.4 7.2-5.9 9.6-1.5-2.4-5.9-5.5-5.9-9.6 0-3.2 2.6-5.7 5.9-5.7z" stroke="var(--d-ink,#BE5330)" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="9.3" r="1.9" fill="#fff" opacity=".9" stroke="var(--d-ink,#BE5330)" stroke-width="1.1"/></svg></span><span id="hdr-kicker">여행 · TRAVEL JOURNAL</span></span>
+        <div class="palette" role="group" aria-label="배경색 바꾸기">
+          <span class="plabel">배경</span>
+          <button type="button" class="pdot on" data-pc="#c85a32" style="--pc:#c85a32" onclick="selectThemeColor('#c85a32')" title="크림 테라코타" aria-label="크림 테라코타" aria-pressed="true"></button>
+          <button type="button" class="pdot" data-pc="#0284c7" style="--pc:#0284c7" onclick="selectThemeColor('#0284c7')" title="오션 블루" aria-label="오션 블루" aria-pressed="false"></button>
+          <button type="button" class="pdot" data-pc="#ec4899" style="--pc:#ec4899" onclick="selectThemeColor('#ec4899')" title="로즈 핑크" aria-label="로즈 핑크" aria-pressed="false"></button>
+          <button type="button" class="pdot" data-pc="#10b981" style="--pc:#10b981" onclick="selectThemeColor('#10b981')" title="민트 그린" aria-label="민트 그린" aria-pressed="false"></button>
+          <button type="button" class="pdot" data-pc="#f97316" style="--pc:#f97316" onclick="selectThemeColor('#f97316')" title="선셋 피치" aria-label="선셋 피치" aria-pressed="false"></button>
+          <button type="button" class="pdot" data-pc="#334155" style="--pc:#334155" onclick="selectThemeColor('#334155')" title="모노 차콜" aria-label="모노 차콜" aria-pressed="false"></button>
+          <button type="button" class="padd" onclick="openThemeModal()" title="직접 색 고르기" aria-label="직접 색 고르기">+</button>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button class="btn btn-soft btn-sm" onclick="openShareModal()">🔗 공유</button>
-          <button class="btn btn-soft btn-sm" onclick="openSyncTab()">☁️ 동기화</button>
-          <span class="pill dday" id="hdr-dday">D-Day</span>
+      </div>
+      <div class="hd-title-row">
+        <div class="trip-title" style="cursor:pointer;display:inline-flex;align-items:baseline;gap:5px;min-width:0;" onclick="openTripsModal()">
+          <span id="hdr-title">부산 2박 3일 뚜벅이 여행</span>
+          <span class="hd-caret" aria-hidden="true">▾</span>
+        </div>
+        <span class="hd-stamp"><span class="d-num" id="hdr-dday">D-Day</span><span class="sk">Departure</span></span>
+      </div>
+      <div class="hd-meta-row">
+        <div class="trip-sub" id="hdr-sub">2027.01.31(일) ~ 02.02(화) · 성인 2명</div>
+        <div class="hd-actions">
+          <button type="button" class="hd-ic-btn" onclick="openShareModal()" title="일정 공유" aria-label="일정 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.4V4.2M8.4 7.6 12 4l3.6 3.6"/><path d="M5.6 12.4v6.2a1.6 1.6 0 0 0 1.6 1.6h9.6a1.6 1.6 0 0 0 1.6-1.6v-6.2"/></svg></button>
+          <button type="button" class="hd-ic-btn" onclick="openSyncTab()" title="클라우드 백업·동기화" aria-label="동기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 18.6h9.2a3.2 3.2 0 0 0 .2-6.4 4.6 4.6 0 0 0-8.8.7 2.9 2.9 0 0 0-.6 5.7z"/><path d="M12 11.6V8.2M10.4 9.6 12 8l1.6 1.6"/></svg></button>
         </div>
       </div>
       <div class="badges-row">
         <span class="pill" id="hdr-travel-time">Day 1 총 이동 0시간 0분</span>
         <span class="pill sync-local" id="hdr-sync">로컬 저장됨</span>
-        <button class="pill" style="cursor:pointer;" onclick="openMyPageTab()" id="hdr-profile-btn" title="마이페이지">👤 마이페이지</button>
-        <button class="pill" style="cursor:pointer;" onclick="openMembersModal()" id="hdr-members-btn">👥 동반인 <span id="hdr-req-badge" class="badge-dot" style="display:none;">0</span></button>
+        <button class="pill" style="cursor:pointer;" onclick="openMyPageTab()" id="hdr-profile-btn" title="마이페이지">마이페이지</button>
+        <button class="pill" style="cursor:pointer;" onclick="openMembersModal()" id="hdr-members-btn"><svg class="pill-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.4" r="3"/><path d="M3.6 19.4c.3-3.1 2.7-4.8 5.4-4.8s5.1 1.7 5.4 4.8"/><path d="M15.6 5.9a2.9 2.9 0 0 1 0 5.4M17.4 14.9c1.6.5 2.8 1.8 3 4.1"/></svg> 동반인 <span id="hdr-req-badge" class="badge-dot" style="display:none;">0</span></button>
       </div>
       <div id="overseas-banner" class="overseas-banner hidden" onclick="jumpToChecklist()">
         <span class="ob-ico" id="ob-ico">✈️</span>
@@ -74,31 +91,47 @@
     </header>
 
     <main class="main">
-      <!-- TAB 0: HOME — 지도 중심 + 하단 일정 요약 시트 (시안 2) -->
+      <!-- TAB 0: HOME — 지도 중심 + 하단 일정 요약 시트 (크림톤 트래블 저널) -->
       <section id="tab-home" class="tab-panel active">
+        <div class="home-top">
+          <div class="hd-top">
+            <span class="hd-kicker"><span class="kick-ic"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.4c3.3 0 5.9 2.5 5.9 5.7 0 4.1-4.4 7.2-5.9 9.6-1.5-2.4-5.9-5.5-5.9-9.6 0-3.2 2.6-5.7 5.9-5.7z" fill="var(--d-back,#F7C9B1)"/><path d="M12 3.4c3.3 0 5.9 2.5 5.9 5.7 0 4.1-4.4 7.2-5.9 9.6-1.5-2.4-5.9-5.5-5.9-9.6 0-3.2 2.6-5.7 5.9-5.7z" stroke="var(--d-ink,#BE5330)" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="9.3" r="1.9" fill="#fff" opacity=".9" stroke="var(--d-ink,#BE5330)" stroke-width="1.1"/></svg></span><span id="home-kicker">여행 · TRAVEL JOURNAL</span></span>
+          <div class="palette" role="group" aria-label="배경색 바꾸기">
+            <span class="plabel">배경</span>
+            <button type="button" class="pdot on" data-pc="#c85a32" style="--pc:#c85a32" onclick="selectThemeColor('#c85a32')" title="크림 테라코타" aria-label="크림 테라코타" aria-pressed="true"></button>
+            <button type="button" class="pdot" data-pc="#0284c7" style="--pc:#0284c7" onclick="selectThemeColor('#0284c7')" title="오션 블루" aria-label="오션 블루" aria-pressed="false"></button>
+            <button type="button" class="pdot" data-pc="#ec4899" style="--pc:#ec4899" onclick="selectThemeColor('#ec4899')" title="로즈 핑크" aria-label="로즈 핑크" aria-pressed="false"></button>
+            <button type="button" class="pdot" data-pc="#10b981" style="--pc:#10b981" onclick="selectThemeColor('#10b981')" title="민트 그린" aria-label="민트 그린" aria-pressed="false"></button>
+            <button type="button" class="pdot" data-pc="#f97316" style="--pc:#f97316" onclick="selectThemeColor('#f97316')" title="선셋 피치" aria-label="선셋 피치" aria-pressed="false"></button>
+            <button type="button" class="pdot" data-pc="#334155" style="--pc:#334155" onclick="selectThemeColor('#334155')" title="모노 차콜" aria-label="모노 차콜" aria-pressed="false"></button>
+            <button type="button" class="padd" onclick="openThemeModal()" title="직접 색 고르기" aria-label="직접 색 고르기">+</button>
+          </div>
+          </div>
+          <div class="ht-title-row">
+            <button type="button" class="ht-title-btn" onclick="openTripsModal()" title="내 여행 목록">
+              <span class="ht-title" id="home-trip-title">부산 2박 3일</span>
+              <span class="ht-caret" aria-hidden="true">▾</span>
+            </button>
+            <span class="ht-stamp"><span class="d-num" id="home-dday">D-0</span><span class="sk">Departure</span></span>
+          </div>
+          <div class="ht-meta" id="home-meta">2027.01.31 — 02.02 · 2박 3일 · 성인 2명</div>
+          <div class="ht-dayrow">
+            <div class="home-day-col" id="home-day-pills"></div>
+            <button class="home-wx-pill" id="home-wx-pill" onclick="switchTab('weather')" title="날씨·짐 탭으로 이동">--°/--°</button>
+          </div>
+        </div>
         <div class="home-stage">
           <div id="home-map"></div>
-          <div class="home-float">
-            <button class="home-title-pill" onclick="openTripsModal()" title="내 여행 목록">
-              <span class="ht-ico">🧳</span>
-              <span class="ht-title" id="home-trip-title">부산 2박 3일</span>
-              <span class="ht-dot">·</span>
-              <span class="ht-dday" id="home-dday">D-0</span>
-              <span class="ht-caret">▾</span>
-            </button>
-            <div class="home-day-col" id="home-day-pills"></div>
-            <button class="home-wx-pill" id="home-wx-pill" onclick="switchTab('weather')" title="날씨·짐 탭으로 이동">🌤️ --/--</button>
-            <div class="home-credit">© OpenStreetMap</div>
+          <div class="home-credit">© OpenStreetMap</div>
+        </div>
+        <div class="home-sheet" id="home-sheet">
+          <div class="sheet-handle" onclick="toggleHomeSheet()" title="시트 펼치기 / 접기"><span></span></div>
+          <div class="sheet-head">
+            <div class="sheet-title"><b id="home-sheet-title">1일차 일정 요약</b><span class="sheet-count" id="home-sheet-count"> · 0곳</span></div>
+            <button class="sheet-all-btn" onclick="openTimelineFromHome()">전체 일정 보기 <span class="arr">›</span></button>
           </div>
-          <div class="home-sheet" id="home-sheet">
-            <div class="sheet-handle" onclick="toggleHomeSheet()" title="시트 펼치기 / 접기"><span></span></div>
-            <div class="sheet-head">
-              <div class="sheet-title"><b id="home-sheet-title">1일차 일정 요약</b><span class="sheet-count" id="home-sheet-count"> · 0곳</span></div>
-              <button class="sheet-all-btn" onclick="openTimelineFromHome()">전체 일정 보기 <span class="arr">›</span></button>
-            </div>
-            <div class="sheet-body" id="home-sheet-body"></div>
-            <button class="sheet-more hide" id="home-more-btn" onclick="toggleHomeSheet(true)">펼쳐서 더 보기 ⌄</button>
-          </div>
+          <div class="sheet-body" id="home-sheet-body"></div>
+          <button class="sheet-more hide" id="home-more-btn" onclick="toggleHomeSheet(true)">펼쳐서 더 보기 ⌄</button>
         </div>
         <div class="home-scrim" id="home-scrim" onclick="toggleHomeSheet(false)"></div>
       </section>
@@ -108,7 +141,7 @@
         <div class="day-tabs" id="day-tabs"></div>
         <div class="card tl-map-card" style="padding:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:0 2px;gap:6px;">
-            <span id="map-card-title" style="font-size:12.5px;font-weight:800;color:var(--ocean-dark);">🗺️ 오늘의 부산 동선 지도</span>
+            <span class="map-card-head"><svg class="map-card-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 4 4 6.4v13.2l5.4-2.4 5.2 2.4L20 17.2V4l-5.4 2.4z"/><path d="M9.4 4v13.2M14.6 6.4v13.2"/></svg><span id="map-card-title" style="font-size:12.5px;font-weight:700;color:var(--ocean-dark);letter-spacing:-0.01em;">오늘의 부산 동선 지도</span></span>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
               <span style="font-size:10.5px;color:var(--muted);">핀 눌러 확인</span>
               <button class="map-head-btn" onclick="openBigMap(0)">🔍 크게 보기</button>
@@ -703,30 +736,31 @@
   <div id="theme-modal" class="modal-backdrop center" onclick="if(event.target===this)closeThemeModal()">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <div style="font-size:16px;font-weight:800;">⚙️ 설정</div>
+        <div style="font-size:16px;font-weight:800;">설정</div>
         <button class="btn btn-sm" style="background:#f1f5f9;" onclick="closeThemeModal()">닫기</button>
       </div>
-      <div class="settings-label">🖥️ 화면 버전</div>
+      <div class="settings-label">화면 버전</div>
       <div class="view-seg" id="view-mode-seg" role="group" aria-label="화면 버전">
-        <button type="button" class="view-seg-btn active" data-view-mode="auto" aria-pressed="true" onclick="setViewMode('auto')">🔄 자동</button>
-        <button type="button" class="view-seg-btn" data-view-mode="mobile" aria-pressed="false" onclick="setViewMode('mobile')">📱 모바일 버전</button>
-        <button type="button" class="view-seg-btn" data-view-mode="pc" aria-pressed="false" onclick="setViewMode('pc')">🖥️ PC 버전</button>
+        <button type="button" class="view-seg-btn active" data-view-mode="auto" aria-pressed="true" onclick="setViewMode('auto')">자동</button>
+        <button type="button" class="view-seg-btn" data-view-mode="mobile" aria-pressed="false" onclick="setViewMode('mobile')">모바일 버전</button>
+        <button type="button" class="view-seg-btn" data-view-mode="pc" aria-pressed="false" onclick="setViewMode('pc')">PC 버전</button>
       </div>
       <div class="view-seg-hint" id="view-mode-hint">화면 폭 960px을 기준으로 자동 전환돼요.</div>
       <div class="settings-divider"></div>
-      <div class="settings-label">🎨 색감</div>
+      <div class="settings-label">색감</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">원하는 색감을 고르면 버튼·배지·동선·헤더 색상이 한 번에 바뀌어요.</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
-        <button class="btn btn-soft btn-sm" onclick="selectThemeColor('#0284c7')"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#0284c7;"></span> 🌊 오션 블루</button>
-        <button class="btn btn-soft btn-sm" onclick="selectThemeColor('#ec4899')"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ec4899;"></span> 🌸 로즈 핑크</button>
-        <button class="btn btn-soft btn-sm" onclick="selectThemeColor('#10b981')"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#10b981;"></span> 🌿 민트 그린</button>
-        <button class="btn btn-soft btn-sm" onclick="selectThemeColor('#8b5cf6')"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#8b5cf6;"></span> 🍇 라벤더</button>
-        <button class="btn btn-soft btn-sm" onclick="selectThemeColor('#f97316')"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f97316;"></span> 🍊 선셋 피치</button>
-        <button class="btn btn-soft btn-sm" onclick="selectThemeColor('#334155')"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#334155;"></span> 🖤 모노 차콜</button>
+      <div class="theme-grid">
+        <button type="button" class="theme-chip on" data-pc="#c85a32" onclick="selectThemeColor('#c85a32')"><span class="tc-dot" style="--pc:#c85a32"></span>크림 테라코타</button>
+        <button type="button" class="theme-chip" data-pc="#0284c7" onclick="selectThemeColor('#0284c7')"><span class="tc-dot" style="--pc:#0284c7"></span>오션 블루</button>
+        <button type="button" class="theme-chip" data-pc="#ec4899" onclick="selectThemeColor('#ec4899')"><span class="tc-dot" style="--pc:#ec4899"></span>로즈 핑크</button>
+        <button type="button" class="theme-chip" data-pc="#10b981" onclick="selectThemeColor('#10b981')"><span class="tc-dot" style="--pc:#10b981"></span>민트 그린</button>
+        <button type="button" class="theme-chip" data-pc="#8b5cf6" onclick="selectThemeColor('#8b5cf6')"><span class="tc-dot" style="--pc:#8b5cf6"></span>라벤더</button>
+        <button type="button" class="theme-chip" data-pc="#f97316" onclick="selectThemeColor('#f97316')"><span class="tc-dot" style="--pc:#f97316"></span>선셋 피치</button>
+        <button type="button" class="theme-chip" data-pc="#334155" onclick="selectThemeColor('#334155')"><span class="tc-dot" style="--pc:#334155"></span>모노 차콜</button>
       </div>
       <div class="row" style="align-items:center;margin-bottom:10px;">
         <span style="font-size:12.5px;font-weight:700;">직접 색상 고르기</span>
-        <input id="theme-custom-picker" type="color" value="#0284c7" style="width:48px;height:34px;border:none;background:none;cursor:pointer;" oninput="selectThemeColor(this.value, false)" onchange="selectThemeColor(this.value, true)" />
+        <input id="theme-custom-picker" type="color" value="#c85a32" style="width:48px;height:34px;border:none;background:none;cursor:pointer;" oninput="selectThemeColor(this.value, false)" onchange="selectThemeColor(this.value, true)" />
       </div>
       <button class="btn btn-primary" style="width:100%;" onclick="closeThemeModal()">적용 완료</button>
     </div>
@@ -1383,20 +1417,20 @@
 
   <nav class="bottom-nav">
     <div class="nav-inner">
-      <button class="nav-btn active" data-tab="home"><span class="ico">🏠</span>홈</button>
-      <button class="nav-btn" data-tab="timeline"><span class="ico">🗓️</span>일정</button>
-      <button class="nav-btn" data-tab="recommend"><span class="ico">✨</span>추천</button>
-      <button class="nav-btn" data-tab="expenses"><span class="ico">💰</span>경비</button>
-      <button class="nav-btn" data-tab="weather-packing"><span class="ico">🌤️</span>날씨·짐</button>
-      <button class="nav-btn" data-tab="checklist"><span class="ico">✅</span>체크<span class="nav-badge" id="nav-check-badge" style="display:none;">0</span></button>
-      <button class="nav-btn" data-tab="mypage"><span class="ico">👤</span>마이</button>
+      <button class="nav-btn active" data-tab="home"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19z"/></svg></span><span class="nav-label">홈</span></button>
+      <button class="nav-btn" data-tab="timeline"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.4"/><path d="M4 9.6h16M8.2 13.4h7.2M8.2 16.8h4"/></svg></span><span class="nav-label">일정</span></button>
+      <button class="nav-btn" data-tab="recommend"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 13.7 8l4.6 1.7-4.6 1.7L12 16l-1.7-4.6L5.7 9.7 10.3 8z"/><path d="M18.4 15.2l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg></span><span class="nav-label">추천</span></button>
+      <button class="nav-btn" data-tab="expenses"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.6h12v16.8l-2.4-1.6-2.4 1.6-2.4-1.6L8.4 20.4 6 18.8z"/><path d="M9.4 8h5.2M9.4 11.6h5.2M9.4 15.2h3"/></svg></span><span class="nav-label">경비</span></button>
+      <button class="nav-btn" data-tab="weather-packing"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.6" r="3"/><path d="M9 3.4v1.4M3.4 8.6H4.8M13.2 8.6h1.4M5 4.6l1 1M13 4.6l-1 1"/><path d="M8.6 18.6h8.2a2.7 2.7 0 0 0 .2-5.4 4 4 0 0 0-7.6.6 2.4 2.4 0 0 0-.8 4.8z"/></svg></span><span class="nav-label">날씨·짐</span></button>
+      <button class="nav-btn" data-tab="checklist"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="m8.4 12.2 2.5 2.5 4.7-5"/></svg></span><span class="nav-label">체크</span><span class="nav-badge" id="nav-check-badge" style="display:none;">0</span></button>
+      <button class="nav-btn" data-tab="mypage"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.4 20c.4-3.6 3.2-5.6 6.6-5.6s6.2 2 6.6 5.6"/></svg></span><span class="nav-label">마이</span></button>
     </div>
   </nav>
 
   <!-- 🖥️ PC 데스크톱 전용 좌측 사이드바 (960px 이상에서만 보임 / 하단 탭 대체) -->
   <aside class="pc-sidebar" id="pc-sidebar" aria-label="PC 메뉴">
     <div class="pcs-head">
-      <div class="pcs-logo">🧳</div>
+      <div class="pcs-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.4" y="7.4" width="15.2" height="12.2" rx="2.6"/><path d="M9.2 7.4V5.6a1.6 1.6 0 0 1 1.6-1.6h2.4a1.6 1.6 0 0 1 1.6 1.6v1.8"/><path d="M4.4 12.4h15.2"/></svg></div>
       <div class="pcs-trip">
         <div class="pcs-trip-title" id="pcs-trip-title">부산 2박 3일 뚜벅이 여행</div>
         <div class="pcs-trip-sub" id="pcs-trip-sub">2027.01.31 ~ 02.02</div>
@@ -1406,21 +1440,21 @@
       <span>🔄 여행 전환</span><span id="pcs-dday">D-0</span>
     </button>
     <nav class="pcs-nav" aria-label="여행 탭">
-      <button type="button" class="pcs-nav-btn active" data-tab="home" onclick="pcGoTab('home')"><span class="pcs-ico">🏠</span><span>홈</span></button>
-      <button type="button" class="pcs-nav-btn" data-tab="timeline" onclick="pcGoTab('timeline')"><span class="pcs-ico">📅</span><span>일정</span></button>
-      <button type="button" class="pcs-nav-btn" data-tab="recommend" onclick="pcGoTab('recommend')"><span class="pcs-ico">✨</span><span>추천</span></button>
-      <button type="button" class="pcs-nav-btn" data-tab="expenses" onclick="pcGoTab('expenses')"><span class="pcs-ico">💰</span><span>경비</span></button>
-      <button type="button" class="pcs-nav-btn" data-tab="weather-packing" onclick="pcGoTab('weather-packing')"><span class="pcs-ico">🌤️</span><span>날씨·짐</span></button>
-      <button type="button" class="pcs-nav-btn" data-tab="checklist" onclick="pcGoTab('checklist')"><span class="pcs-ico">✅</span><span>체크</span></button>
-      <button type="button" class="pcs-nav-btn" data-tab="mypage" onclick="pcGoTab('mypage')"><span class="pcs-ico">👤</span><span>마이</span></button>
+      <button type="button" class="pcs-nav-btn active" data-tab="home" onclick="pcGoTab('home')"><span class="pcs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19z"/></svg></span><span>홈</span></button>
+      <button type="button" class="pcs-nav-btn" data-tab="timeline" onclick="pcGoTab('timeline')"><span class="pcs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.4"/><path d="M4 9.6h16M8.2 13.4h7.2M8.2 16.8h4"/></svg></span><span>일정</span></button>
+      <button type="button" class="pcs-nav-btn" data-tab="recommend" onclick="pcGoTab('recommend')"><span class="pcs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 13.7 8l4.6 1.7-4.6 1.7L12 16l-1.7-4.6L5.7 9.7 10.3 8z"/><path d="M18.4 15.2l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg></span><span>추천</span></button>
+      <button type="button" class="pcs-nav-btn" data-tab="expenses" onclick="pcGoTab('expenses')"><span class="pcs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.6h12v16.8l-2.4-1.6-2.4 1.6-2.4-1.6L8.4 20.4 6 18.8z"/><path d="M9.4 8h5.2M9.4 11.6h5.2M9.4 15.2h3"/></svg></span><span>경비</span></button>
+      <button type="button" class="pcs-nav-btn" data-tab="weather-packing" onclick="pcGoTab('weather-packing')"><span class="pcs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.6" r="3"/><path d="M9 3.4v1.4M3.4 8.6H4.8M13.2 8.6h1.4M5 4.6l1 1M13 4.6l-1 1"/><path d="M8.6 18.6h8.2a2.7 2.7 0 0 0 .2-5.4 4 4 0 0 0-7.6.6 2.4 2.4 0 0 0-.8 4.8z"/></svg></span><span>날씨·짐</span></button>
+      <button type="button" class="pcs-nav-btn" data-tab="checklist" onclick="pcGoTab('checklist')"><span class="pcs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="m8.4 12.2 2.5 2.5 4.7-5"/></svg></span><span>체크</span></button>
+      <button type="button" class="pcs-nav-btn" data-tab="mypage" onclick="pcGoTab('mypage')"><span class="pcs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.4 20c.4-3.6 3.2-5.6 6.6-5.6s6.2 2 6.6 5.6"/></svg></span><span>마이</span></button>
     </nav>
     <div class="pcs-sum" aria-label="여행 요약">
-      <div class="pcs-sum-row"><span>⏱️</span><b id="pcs-sum-move">Day 1 총 이동 0시간 0분</b></div>
+      <div class="pcs-sum-row"><span class="pcs-sum-ic">◷</span><b id="pcs-sum-move">Day 1 총 이동 0시간 0분</b></div>
     </div>
     <div class="pcs-foot">
-      <button type="button" onclick="openShareModal()" title="일정 공유">🔗 공유</button>
-      <button type="button" onclick="openSyncTab()" title="클라우드 백업·동기화">☁️ 동기화</button>
-      <button type="button" onclick="openThemeModal()" title="화면 버전·색감 설정">⚙️ 설정</button>
+      <button type="button" onclick="openShareModal()" title="일정 공유"><span class="pcs-foot-ic">↗</span>공유</button>
+      <button type="button" onclick="openSyncTab()" title="클라우드 백업·동기화"><span class="pcs-foot-ic">◍</span>동기화</button>
+      <button type="button" onclick="openThemeModal()" title="화면 버전·색감 설정"><span class="pcs-foot-ic">⚙</span>설정</button>
     </div>
   </aside>
 

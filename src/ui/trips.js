@@ -155,7 +155,7 @@ export async function createOverseasTrip() {
       destination: `${country}${preset.defaultCityLabel ? ` (${preset.defaultCityLabel})` : ""}`,
       startDate, endDate, travelers,
       tripType: "overseas", country, countryCode: preset.code || "",
-      hostId: myProfile.id, themeColor: "#0284c7",
+      hostId: myProfile.id, themeColor: "#c85a32",
       transportOut: outMode,
       transportIn: inMode,
       note: `${country} 해외여행 · ${preset.entry}`
@@ -824,7 +824,7 @@ export async function createGuidedTrip() {
       endDate,
       travelers,
       hostId: myProfile.id,
-      themeColor: "#0284c7",
+      themeColor: "#c85a32",
       transportOut: outMode,
       transportIn: inMode,
       note: `${dest} 여행`

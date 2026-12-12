@@ -15,6 +15,8 @@ import { leafletMap, mergeMapPoints, renderDayMap } from "./dayMap.js";
 import { mapGroupAt, mapGroupNum, mapGroupPopupHtml } from "./pinMerge.js";
 import { activateTab } from "./tabs.js";
 import { isPcWidth } from "./viewMode.js";
+import { accentColor } from "./theme.js";
+import { moveKindOf, placeBadgeHtml, weatherGlyphSvg } from "./icons.js";
 
 
 
@@ -64,6 +66,30 @@ export function homeDayWeather(dayObj) {
   return { icon: "🌤️", text: `${est.min}°/${est.max}°`, tip: "여행 시기 평년 기온 (실시간 예보는 출발 16일 전부터)" };
 }
 
+// 홈 상단(저널 커버) — 여행 요약 줄
+function homeMetaLine() {
+  const m = state.meta || {};
+  const s = new Date(String(m.startDate || "") + "T00:00:00");
+  const e = new Date(String(m.endDate || "") + "T00:00:00");
+  const dot = (d) => isNaN(d.getTime()) ? "" : `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+  const days = (!isNaN(s.getTime()) && !isNaN(e.getTime())) ? Math.max(1, Math.round((e - s) / 86400000) + 1) : 0;
+  const nights = days > 0 ? days - 1 : 0;
+  const parts = [];
+  if (dot(s)) parts.push(dot(s) + (dot(e) ? ` — ${dot(e)}` : ""));
+  if (days) parts.push(nights > 0 ? `${nights}박 ${days}일` : "당일치기");
+  parts.push(`성인 ${Math.max(1, Number(m.travelers) || 2)}명`);
+  const lodging = String(m.lodging || m.hotel || "").split(/[(\s·]/)[0];
+  if (lodging) parts.push(lodging);
+  return parts.join(" · ");
+}
+
+function homeDayPillHtml(d) {
+  const dt = new Date(String(d.date || "") + "T00:00:00");
+  const wd = isNaN(dt.getTime()) ? "" : "일월화수목금토"[dt.getDay()];
+  const sub = isNaN(dt.getTime()) ? "" : `${String(dt.getMonth() + 1).padStart(2, "0")}.${String(dt.getDate()).padStart(2, "0")} (${wd})`;
+  return `<button class="home-day-pill ${d.day === currentDay ? "active" : ""}" data-day="${d.day}" aria-pressed="${d.day === currentDay}" onclick="setHomeDay(${d.day})"><span class="d1">Day ${d.day}</span>${sub ? `<span class="d2">${sub}</span>` : ""}</button>`;
+}
+
 // 지도에 올릴 순서 = 요약 시트 번호와 같은 번호를 쓴다
 export function homeGeoPts() {
   const dayObj = (state.days || []).find(d => d.day === currentDay) || (state.days || [])[0];
@@ -109,20 +135,32 @@ export function homePlaceEmoji(it) {
   return "📍";
 }
 
+// 홈 요약 타일 — 이모지 대신 장소 종류 듀오톤 뱃지
+export function homePlaceBadge(it) {
+  return placeBadgeHtml(it, "sm");
+}
+
 export function homeMoveChip(it) {
   const mode = String(it.moveMode || "");
   const min = Number(it.moveMin);
   const hasMin = Number.isFinite(min) && min > 0;
   // 이동이 없는 일반 장소는 칩을 만들지 않는다 ('🚶 —' 빈 칩 금지)
   if (!mode.trim() && !hasMin) return "";
-  let ico = "🚶";
-  if (/택시/.test(mode)) ico = "🚕";
-  else if (/버스|급행/.test(mode)) ico = "🚌";
-  else if (/해변열차|스카이캡슐/.test(mode)) ico = "🚡";
-  else if (/페리|선박/.test(mode)) ico = "⛴️";
-  else if (/KTX|열차|기차|전철|지하철|호선|분당|ITX|SRT/.test(mode)) ico = "🚆";
+  const ico = moveKindOf(mode);
   const txt = hasMin ? `${Math.round(min)}분` : "—";
-  return `<span class="hr-move">${ico} ${txt}</span>`;
+  return `<span class="hr-move mk-${ico}">${iconSvgSmall(ico)} ${txt}</span>`;
+}
+
+function iconSvgSmall(name) {
+  const paths = {
+    taxi: '<path d="M4.6 15.2h14.8v-2.8a1.9 1.9 0 0 0-1.3-1.8l-1.5-.5-1.2-2H8.6l-1.2 2-1.5.5a1.9 1.9 0 0 0-1.3 1.8z" fill="currentColor"/><circle cx="8.2" cy="16.2" r="1.3" fill="currentColor"/><circle cx="15.8" cy="16.2" r="1.3" fill="currentColor"/>',
+    bus: '<rect x="5.4" y="4.8" width="13.2" height="11.4" rx="2.6" fill="currentColor"/><rect x="7.4" y="7" width="9.2" height="3.2" rx="1" fill="#fff" opacity=".9"/><circle cx="9" cy="13.6" r="1.1" fill="#fff"/><circle cx="15" cy="13.6" r="1.1" fill="#fff"/>',
+    cable: '<path d="M4 5.4l16 2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="7" y="11.6" width="10" height="7.4" rx="2" fill="currentColor"/><rect x="9" y="13.4" width="6" height="2.8" rx=".9" fill="#fff" opacity=".9"/>',
+    ferry: '<path d="M5 13h14l-1.8 4.8a1.8 1.8 0 0 1-1.7 1.2H8.5a1.8 1.8 0 0 1-1.7-1.2z" fill="currentColor"/><path d="M8.4 12.8V7.2h7.2v5.6" stroke="currentColor" stroke-width="1.5" fill="none"/>',
+    train: '<rect x="5.4" y="4" width="13.2" height="11.4" rx="3.2" fill="currentColor"/><rect x="7.4" y="6.2" width="9.2" height="2.8" rx="1.2" fill="#fff" opacity=".9"/><circle cx="9" cy="12.8" r="1.1" fill="#fff"/><circle cx="15" cy="12.8" r="1.1" fill="#fff"/>',
+    walk: '<circle cx="13.2" cy="5.4" r="1.6" fill="currentColor"/><path d="M11.2 19.6l1.2-4.4-1.8-1.8.6-3.4 2.2 1.4 1.8 1.9M12.4 15.2l2.4 2 .6 2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>'
+  };
+  return `<svg class="move-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.walk}</svg>`;
 }
 
 export function defaultMapView() {
@@ -189,7 +227,7 @@ export function drawHomePins() {
   if (homePts.length > 1) {
     const at = mapGroupAt(groups, homePts.length);
     const path = homePts.map((p, i) => shown[at[i]] || p.ll);
-    homeMap.polyline(path, { color: "#2563eb", weight: 3.5, dashArray: "7, 7", opacity: 0.9 });
+    homeMap.polyline(path, { color: accentColor(), weight: 3.5, dashArray: "7, 7", opacity: 0.9 });
   }
   // 확대·이동으로 핀을 다시 그리면 말풍선이 사라지므로, 보고 있던 항목은 다시 열어 준다
   if (homeFocusNum && homeMarkers[homeFocusNum]) {
@@ -209,8 +247,8 @@ export function renderHomeSheet(dayObj) {
     const num = stopNums.get(String(it.id));
     const hasPin = homePts.some(p => p.num === num);
     const photo = shouldLookupPhoto(it)
-      ? `<span class="ph-slot ph-sm" data-ph="${escapeAttr(it.place)}" data-ph-region="${escapeAttr(region)}" data-emo="${homePlaceEmoji(it)}"></span>`
-      : `<span class="hr-emo">${homePlaceEmoji(it)}</span>`;
+      ? `<span class="ph-slot ph-sm" data-ph="${escapeAttr(it.place)}" data-ph-region="${escapeAttr(region)}" data-emo="${homePlaceEmoji(it)}" data-badge="${escapeAttr(homePlaceBadge(it))}"></span>`
+      : homePlaceBadge(it);
     return `<div class="home-row" data-num="${num}" role="button" tabindex="0" onclick="homeFocusPin(${num})">
           <span class="hr-num${hasPin ? "" : " no-pin"}">${num}</span>
           <span class="hr-main">
@@ -245,10 +283,16 @@ export async function hydrateHomePhotos(root) {
     if (res && res.url) {
       slot.appendChild(photoThumbElement(name, res));
     } else {
-      const em = document.createElement("span");
-      em.className = "hr-emo";
-      em.textContent = slot.getAttribute("data-emo") || "📍";
-      slot.appendChild(em);
+      const wrap = document.createElement("span");
+      wrap.innerHTML = slot.getAttribute("data-badge") || "";
+      const badge = wrap.firstElementChild;
+      if (badge) slot.appendChild(badge);
+      else {
+        const em = document.createElement("span");
+        em.className = "hr-emo";
+        em.textContent = slot.getAttribute("data-emo") || "📍";
+        slot.appendChild(em);
+      }
     }
   }
 }
@@ -259,14 +303,12 @@ export function syncHomeRowsHidden() {
   const moreBtn = document.getElementById("home-more-btn");
   if (!sheet) return;
   const rows = Array.from(sheet.querySelectorAll(".home-row"));
-  const expanded = sheet.classList.contains("expanded");
-  // PC(960px 이상)에서는 접지 않고 그 일차 전체 일정을 한눈에 보여 준다
-  const pcView = isPcWidth();
-  rows.forEach((row, i) => row.classList.toggle("hr-hide", !pcView && !expanded && i >= 4));
+  // 2026-12 리뉴얼: 요약 시트가 스스로 스크롤되는 팬이 되어 접지 않고 그 일차 전체를 보여 준다.
+  // (접어 두면 '펼쳐서 더 보기' 버튼이 하단 탭 뒤로 숨는 문제도 없어진다)
+  rows.forEach((row) => row.classList.remove("hr-hide"));
   if (moreBtn) {
-    const rest = rows.length - 4;
-    moreBtn.classList.toggle("hide", pcView || expanded || rest <= 0);
-    if (rest > 0) moreBtn.innerHTML = `펼쳐서 ${rest}개 더 보기 ⌄`;
+    moreBtn.classList.add("hide");
+    moreBtn.innerHTML = "";
   }
 }
 
@@ -277,16 +319,22 @@ export function refreshHomeHeader() {
   if (titleEl) titleEl.textContent = homeShortTitle();
   const dd = document.getElementById("home-dday");
   if (dd) dd.textContent = homeDdayText();
+  // 저널 키커 — 도시 · TRAVEL JOURNAL
+  const kickEl = document.getElementById("home-kicker");
+  if (kickEl) {
+    const dest = String(state.meta?.destination || state.meta?.title || "여행").split(/[(\s·>]/)[0] || "여행";
+    kickEl.textContent = `${dest} · TRAVEL JOURNAL`;
+  }
+  const metaEl = document.getElementById("home-meta");
+  if (metaEl) metaEl.textContent = homeMetaLine();
   const pills = document.getElementById("home-day-pills");
   if (pills) {
-    pills.innerHTML = (state.days || []).map(d =>
-      `<button class="home-day-pill ${d.day === currentDay ? "active" : ""}" onclick="setHomeDay(${d.day})">Day ${d.day}</button>`
-    ).join("");
+    pills.innerHTML = (state.days || []).map(homeDayPillHtml).join("");
   }
   const wxBtn = document.getElementById("home-wx-pill");
   if (wxBtn) {
     const wx = homeDayWeather(dayObj);
-    wxBtn.textContent = `${wx.icon} ${wx.text}`;
+    wxBtn.innerHTML = `${weatherGlyphSvg(wx.icon)}<span class="wx-txt">${wx.text}</span>`;
     wxBtn.title = `${wx.tip} · 눌러서 날씨·짐 탭으로`;
   }
 }

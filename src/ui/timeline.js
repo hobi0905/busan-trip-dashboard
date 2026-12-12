@@ -16,6 +16,7 @@ import { renderDayMap } from "./dayMap.js";
 import { renderHome } from "./home.js";
 import { bookingTimelineItems, openBookingModal, renderBookings } from "./hotelCards.js";
 import { coordsOfItem, refineBookingRoutes } from "./hotelSchedule.js";
+import { placeBadgeHtml } from "./icons.js";
 
 
 
@@ -272,7 +273,7 @@ export function renderTimeline() {
   if (tlDragState) { try { tlEditEnd(); } catch (e) { console.warn("drag end before render", e); } }
   const destShort = String(state.meta?.destination || "부산").split(/[(\s]/)[0] || "부산";
   const mapTitleEl = document.getElementById("map-card-title");
-  if (mapTitleEl) mapTitleEl.textContent = `🗺️ 오늘의 ${destShort} 동선 지도`;
+  if (mapTitleEl) mapTitleEl.textContent = `오늘의 ${destShort} 동선 지도`;
   const climateCard = document.getElementById("weather-climate-card");
   if (climateCard) climateCard.style.display = destShort.includes("부산") ? "block" : "none";
 
@@ -337,6 +338,7 @@ export function renderTimeline() {
             const text = label.replace(/^[^가-힣A-Za-z0-9]+/, "").trim() || label;
             return `<span class="tl-meal ${kind}">${text}</span>`;
           })()}
+              <span class="tl-type">${placeBadgeHtml(it, "sm")}</span>
               <span class="tl-fold-cue">${isOpen ? "접기 ▴" : "더 보기 ▾"}</span>
             </div>
             <div class="tl-memo">${it.memo || ""}</div>
@@ -914,16 +916,22 @@ export function duplicateTimelineItem(itemId) {
 
 // 복사한 행을 잠깐 빛나게 하고 화면 가운데로 데려온다
 export function highlightTimelineItem(itemId) {
-  setTimeout(() => {
+  // 바로 보이는 자리면 즉시 강조하고, 목록이 다시 그려진 뒤(90ms) 한 번 더 확인한다.
+  // (타이머가 늦게 돌아도 복사한 행이 강조되지 않은 채 지나가지 않게)
+  const apply = () => {
     try {
       const rows = [...document.querySelectorAll("#timeline-list [data-item-id], #timeline-list [data-card-id]")];
       const el = rows.find(r => (r.getAttribute("data-item-id") || r.getAttribute("data-card-id")) === String(itemId));
       if (!el) return;
-      el.classList.add("tl-just-copied");
+      if (!el.classList.contains("tl-just-copied")) {
+        el.classList.add("tl-just-copied");
+        setTimeout(() => { try { el.classList.remove("tl-just-copied"); } catch (e) {} }, 1700);
+      }
       try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
-      setTimeout(() => { try { el.classList.remove("tl-just-copied"); } catch (e) {} }, 1700);
     } catch (e) { console.warn("highlight copied row", e); }
-  }, 90);
+  };
+  apply();
+  setTimeout(apply, 90);
 }
 
 export function setDay(d) {
@@ -938,6 +946,24 @@ export function setDay(d) {
 }
 
 /* 일정 탭에서만 보이는 Day 1/2/3 플로팅 바 */
+// 일정 탭 위쪽의 일차 탭이 화면 밖으로 사라졌을 때만 플로팅 바를 띄운다 (화면 가림 최소화)
+export function syncDayFloatBarVisibility() {
+  const bar = document.getElementById("day-float-bar");
+  if (!bar) return;
+  const timelineOn = document.getElementById("tab-timeline")?.classList.contains("active");
+  const unlocked = document.body.classList.contains("unlocked");
+  const pc = document.body.classList.contains("view-pc");
+  const tabs = document.getElementById("day-tabs");
+  const r = tabs && tabs.getBoundingClientRect ? tabs.getBoundingClientRect() : null;
+  const scrolledAway = r ? r.bottom <= 4 : true;
+  const show = Boolean(timelineOn && unlocked && !pc && scrolledAway && (state.days || []).length);
+  bar.classList.toggle("show", show);
+  document.body.classList.toggle("day-bar-on", show);
+}
+try {
+  window.addEventListener("scroll", () => { try { syncDayFloatBarVisibility(); } catch (e) {} }, { passive: true });
+} catch (e) {}
+
 export function updateDayFloatBar() {
   const bar = document.getElementById("day-float-bar");
   const inner = document.getElementById("day-float-inner");
@@ -949,8 +975,7 @@ export function updateDayFloatBar() {
   inner.innerHTML = days.map(d =>
     `<button class="day-float-btn ${d.day === currentDay ? "active" : ""}" title="${escapeAttr(d.label || "")}" onclick="setDay(${d.day})">Day ${d.day}</button>`
   ).join("");
-  bar.classList.add("show");
-  document.body.classList.add("day-bar-on");
+  syncDayFloatBarVisibility();
   const act = inner.querySelector(".day-float-btn.active");
   if (act) {
     const target = Math.max(0, act.offsetLeft - (inner.clientWidth - act.offsetWidth) / 2);

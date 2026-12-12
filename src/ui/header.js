@@ -18,6 +18,11 @@ export function renderHeader() {
     document.title = "완벽한 여행계획을 위한 웹사이트";
   }
   document.getElementById("hdr-title").textContent = m.title;
+  const kickerEl = document.getElementById("hdr-kicker");
+  if (kickerEl) {
+    const dest = String(m.destination || m.title || "여행").split(/[(\s·>]/)[0] || "여행";
+    kickerEl.textContent = `${dest} · TRAVEL JOURNAL`;
+  }
   document.getElementById("hdr-sub").textContent = `${m.startDate} ~ ${m.endDate} · 성인 ${m.travelers}명`;
 
   const today = new Date();

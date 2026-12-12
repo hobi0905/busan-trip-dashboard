@@ -10,6 +10,7 @@ import { isMemoItem } from "./memo.js";
 import { createMapSurface, ensureMapEngine, mapEngineLoading, mapEngineUsable, pickMapBackend } from "../services/mapEngine.js";
 import { mapGroupAt, mapGroupNum, mapGroupPopupHtml } from "./pinMerge.js";
 import { bookingAutoOn, hotelCoordsForBooking, hotelStayDates, placeCoreKey } from "./hotelSchedule.js";
+import { accentColor } from "./theme.js";
 
 
 
@@ -155,7 +156,7 @@ export function drawDayPins(pts) {
   if (list.length > 1) {
     const at = mapGroupAt(groups, list.length);
     const path = list.map((p, i) => shown[at[i]] || p.ll);
-    leafletMap.polyline(path, { color: "#0284c7", weight: 3.5, dashArray: "6, 6", opacity: 0.85 });
+    leafletMap.polyline(path, { color: accentColor(), weight: 3.5, dashArray: "6, 6", opacity: 0.85 });
   }
 }
 
@@ -219,7 +220,7 @@ export function drawBigPins() {
   });
   if (bigMapPts.length > 1) {
     const path = bigMapPts.map((p, i) => groups[at[i]] ? groups[at[i]].ll : p.ll);
-    bigMap.polyline(path, { color: "#0284c7", weight: 3.5, dashArray: "6, 6", opacity: 0.85 });
+    bigMap.polyline(path, { color: accentColor(), weight: 3.5, dashArray: "6, 6", opacity: 0.85 });
   }
 }
 

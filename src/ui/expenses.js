@@ -7,6 +7,7 @@ import { canEdit, getSyncedExpenses, saveState } from "../state/store.js";
 import { escapeAttr, escapeHtmlText, fmt } from "../utils/format.js";
 import { addCompanion, applyInvitedCompanion, ensureCompanions, expenseAllocation, expensePeopleSummary, fillInvitedCompanions, invitedMemberNames, participantNames, removeCompanion, renameCompanion } from "../domain/expenseSplitter.js";
 import { renderBookings } from "./hotelCards.js";
+import { iconSvg } from "./icons.js";
 
 
 
@@ -24,7 +25,7 @@ export function renderExpensePeople() {
           <div class="exp-person-row" data-person="${escapeAttr(nm)}">
             <div class="exp-person-top">
               ${isMe
-            ? `<span class="exp-person-name me">👤 나</span>`
+            ? `<span class="exp-person-name me">${iconSvg("user", "exp-ico")}나</span>`
             : `<input class="input exp-person-input" data-companion-idx="${i}" value="${escapeAttr(nm)}" list="exp-companion-names" placeholder="이름 (초대된 동반인 선택)" aria-label="동반인 이름" onchange="renameCompanion(${i}, this.value)" />
                    <button class="menu-ic-btn del" title="동반인 삭제" aria-label="동반인 삭제" onclick="removeCompanion(${i})">✕</button>`}
             </div>
@@ -36,11 +37,11 @@ export function renderExpensePeople() {
   }).join("");
   host.innerHTML = `
         <h3 class="sec-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-          <span>👥 사람별 경비</span>
+          <span>${iconSvg("users", "exp-ico")}사람별 경비</span>
           <span style="font-size:11.5px;font-weight:700;color:var(--muted);">총 ${fmt(s.total)} ÷ ${s.n}명</span>
         </h3>
         ${invited.length ? `<div class="exp-invite-row">
-          <span class="exp-invite-label">✉️ 초대된 동반인</span>
+          <span class="exp-invite-label">${iconSvg("users", "exp-ico")}초대된 동반인</span>
           ${inviteLeft.map(nm => `<button class="btn btn-soft btn-sm exp-invite-chip" data-invite-name="${escapeAttr(nm)}" title="이 이름으로 동반인 명단에 넣기" onclick="applyInvitedCompanion(this.dataset.inviteName)">＋ ${escapeHtmlText(nm)}</button>`).join("")}
           ${inviteLeft.length > 1 ? `<button class="btn btn-soft btn-sm exp-invite-chip" data-invite-all="1" onclick="fillInvitedCompanions()">모두 불러오기</button>` : ""}
           ${inviteLeft.length ? "" : `<span class="exp-invite-none">모두 명단에 있어요</span>`}
@@ -183,11 +184,11 @@ export function renderExpenses() {
   document.getElementById("travelers-input").value = state.meta.travelers;
   const synced = getSyncedExpenses();
   const cats = [
-    { name: "교통", color: "#0284c7" },
-    { name: "숙소", color: "#0ea5e9" },
-    { name: "식비", color: "#38bdf8" },
-    { name: "관광", color: "#14b8a6" },
-    { name: "기타", color: "#94a3b8" }
+    { name: "교통", color: "#c85a32" },
+    { name: "숙소", color: "#5c7b39" },
+    { name: "식비", color: "#c08a2e" },
+    { name: "관광", color: "#6e86a8" },
+    { name: "기타", color: "#b9a691" }
   ];
   const totals = cats.map(c => ({
     ...c,
