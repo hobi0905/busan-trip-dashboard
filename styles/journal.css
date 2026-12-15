@@ -490,3 +490,53 @@ body.view-pc .home-sheet .sheet-handle, body.view-pc .home-sheet .sheet-more, bo
   .ht-title { font-size: 27px; }
   .sticky-header { padding-top: max(8px, env(safe-area-inset-top, 0px)); }
 }
+
+/* =========================================================================
+   정식 출시 준비 — 푸터 · 계정/약관 모달 (2026-12)
+   ========================================================================= */
+.app-footer {
+  margin: 22px 2px 6px;
+  padding: 16px 12px 10px;
+  border-top: 1px dashed var(--border);
+  text-align: center;
+  color: var(--muted);
+}
+.app-footer .af-brand {
+  font-family: var(--serif); font-size: 13.5px; font-weight: 600;
+  letter-spacing: -0.02em; color: var(--text);
+}
+.app-footer .af-note {
+  font-size: 10.5px; color: var(--faint); margin-top: 3px; letter-spacing: -0.01em;
+}
+.app-footer .af-links {
+  margin-top: 9px; display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 4px;
+}
+.app-footer .af-links button {
+  border: 0; background: none; padding: 2px 3px; cursor: pointer;
+  font-family: inherit; font-size: 11px; font-weight: 700;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--ocean-border);
+}
+.app-footer .af-links button:active { color: var(--ocean-dark); }
+.app-footer .af-dot { font-size: 10px; color: var(--faint); }
+.app-footer .af-copy {
+  margin-top: 8px; font-size: 9.5px; color: var(--faint); letter-spacing: 0.02em;
+}
+
+/* 약관·개인정보 안으로 거는 인라인 링크 */
+.auth-inline-link {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  font: inherit; font-weight: 800; color: var(--ocean-dark);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+
+/* 계정 모달 안 입력칸은 한 줄에 하나씩 */
+#auth-body .input { font-size: 13px; }
+#auth-body .btn { font-size: 12.5px; }
+#auth-sheet { max-height: calc(100vh - 40px); }
+#terms-body b, #privacy-body b { font-weight: 800; }
+
+@media print {
+  .app-footer { display: none; }
+}
