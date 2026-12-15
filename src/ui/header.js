@@ -13,9 +13,9 @@ import { syncPcSidebar, updatePcMetrics } from "./viewMode.js";
 export function renderHeader() {
   const m = state.meta;
   if (document.body.classList.contains("unlocked") && !isNewFlow) {
-    document.title = `${m.title} 대시보드`;
+    document.title = `${m.title} · 완벽한 여행을 위한`;
   } else {
-    document.title = "완벽한 여행계획을 위한 웹사이트";
+    document.title = "완벽한 여행을 위한";
   }
   document.getElementById("hdr-title").textContent = m.title;
   const kickerEl = document.getElementById("hdr-kicker");

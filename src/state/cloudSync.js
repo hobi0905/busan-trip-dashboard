@@ -3,6 +3,7 @@
 // index.html 한 파일에 있던 코드를 기능 단위로 나눈 모듈입니다. 동작은 그대로입니다.
 
 import { DEFAULT_SB, STORAGE_KEY } from "../config/constants.js";
+import { getSupabaseClient } from "../services/auth.js";
 import { getLocalKey, hydrateDefaults, loadState, saveState, stripDummyMoveDefaults } from "./store.js";
 import { autoRefreshWeather } from "../ui/weather.js";
 import { checkLockScreen, getShareUrl } from "../ui/profile.js";
@@ -57,7 +58,8 @@ export async function startSupabase(url, key, syncId) {
     return setSyncStatus("QA 테스트 트립 · 클라우드 동기화 꺼짐", false);
   }
   if (!window.supabase) return setSyncStatus("마지막 백업: 연결 실패", false);
-  sbClient = window.supabase.createClient(url, key);
+  // 로그인 세션이 하나로 유지되도록 앱 전체가 같은 Supabase 클라이언트를 쓴다
+  sbClient = getSupabaseClient(url, key) || window.supabase.createClient(url, key);
   await pullFromCloud(true, syncId);
   // 첫 진입이 남의 여행(기본 부산 여행 등)에 떨어졌으면 내 여행으로 데려간다
   try { await maybeOpenMyTripAtBoot(syncId); } catch (e) { console.warn("entry trip", e); }

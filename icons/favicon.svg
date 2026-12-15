@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="완벽한 여행을 위한">
+  <rect width="512" height="512" rx="120" fill="#FAF5EC"/>
+  <circle cx="256" cy="256" r="177" fill="none" stroke="#C85A32" stroke-width="16"/>
+  <circle cx="256" cy="256" r="156" fill="none" stroke="#EBC9B8" stroke-width="5"/>
+  <polygon points="373.8,154.6 130.5,265.2 275.5,308.2" fill="#C85A32"/>
+  <polygon points="373.8,154.6 275.5,308.2 318.5,366.0" fill="#AD4C29"/>
+  <line x1="373.8" y1="154.6" x2="275.5" y2="308.2" stroke="#FAF5EC" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="118" cy="458" r="5" fill="#C85A32" opacity=".6"/>
+  <circle cx="164" cy="451" r="5.5" fill="#C85A32" opacity=".65"/>
+  <circle cx="210" cy="443" r="6" fill="#C85A32" opacity=".72"/>
+  <circle cx="256" cy="439" r="6.5" fill="#C85A32" opacity=".8"/>
+  <circle cx="302" cy="443" r="7" fill="#C85A32" opacity=".85"/>
+  <circle cx="348" cy="451" r="7.5" fill="#C85A32" opacity=".92"/>
+  <circle cx="394" cy="458" r="8" fill="#C85A32"/>
+</svg>

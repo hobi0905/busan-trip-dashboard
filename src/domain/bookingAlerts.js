@@ -307,7 +307,7 @@ export async function requestWebNotif() {
   if (!("Notification" in window)) return alert("이 브라우저는 알림을 지원하지 않습니다.");
   const perm = await Notification.requestPermission();
   if (perm === "granted") {
-    new Notification("부산 여행 알림 활성화 완료!", { body: "설정한 예매 오픈 알림이 준비되었습니다." });
+    new Notification("완벽한 여행을 위한 · 알림 설정 완료", { body: "설정한 예매 오픈 알림이 준비되었습니다." });
   } else {
     alert("브라우저 알림 권한이 차단되었습니다. 아이폰은 '캘린더 저장(.ics)'을 추천합니다!");
   }
