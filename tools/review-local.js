@@ -35,6 +35,13 @@ function serve() {
 }
 
 (async () => {
+  // 이 작업 환경의 브라우저·시스템 라이브러리 위치를 자동으로 잡아 준다(없는 환경에서는 그냥 건너뜀)
+  const PW_BROWSERS = '/workspace/.tools/pw-browsers';
+  const SYSROOT = '/workspace/.tools/sysroot/root';
+  if (!process.env.PLAYWRIGHT_BROWSERS_PATH && fs.existsSync(PW_BROWSERS)) process.env.PLAYWRIGHT_BROWSERS_PATH = PW_BROWSERS;
+  if (!process.env.LD_LIBRARY_PATH && fs.existsSync(SYSROOT + '/usr/lib/x86_64-linux-gnu')) {
+    process.env.LD_LIBRARY_PATH = `${SYSROOT}/usr/lib/x86_64-linux-gnu:${SYSROOT}/lib/x86_64-linux-gnu`;
+  }
   // playwright는 프로젝트 의존성이 아니므로 로컬 설치본을 먼저 찾고, 없으면 워크스페이스 도구를 쓴다
   let chromium;
   try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/workspace/.tools/pw/node_modules/playwright')); }
